@@ -181,6 +181,7 @@ export function FullScreenPreview({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
+              style={styles.optionsRow}
               contentContainerStyle={styles.options}
               accessibilityRole="radiogroup"
             >
@@ -298,9 +299,14 @@ const styles = StyleSheet.create({
   tabTextSelected: {
     color: colors.textPrimary,
   },
+  // Fixed height (the 40 dp swatches + 2 dp each side), so the panel keeps its size on every tab:
+  // texture chips are shorter than swatches and used to make it shrink.
+  optionsRow: {
+    height: 44,
+    flexGrow: 0,
+  },
   options: {
     gap: 10,
     alignItems: 'center',
-    paddingVertical: 2,
   },
 });
