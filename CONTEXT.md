@@ -10,7 +10,7 @@ Last updated: 2026-11-28
 A mobile app (React Native) that changes the phone wallpaper **every day** to show
 **how far we are through the current year**: a "year progress" visual.
 
-## 2. Reference wallpaper (`References/image.png`)
+## 2. Reference wallpapers (`References/image1.png` = Dots, `References/image2.png` = Months)
 
 An iPhone lock screen, Thursday Jan 15:
 
@@ -123,6 +123,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Design change after seeing it on the lock screen:** past days in **soft white** `#E6E6E6` (pure white is harsh on AMOLED at night), only today in red; grid **enlarged 1.45×** (option C of 4 mockups shown on the phone). |
 | 2026-11-28 | **Footer clear of the fingerprint sensor:** the footer sat on the S20 FE's in-display sensor. Below the sensor there's no room, so we switched to a **17-column grid** (option C of 3 mockups: A = footer above the grid, B = smaller 15-column grid), with grid and footer **centered in a safe band from 23.3% to 86% of the height**. |
 | 2026-11-28 | **Keep the start, shrink the dots:** the footer overlapped the lock screen's charging info, so the first row stays at 27.65%, the dots are 10% smaller (still 17 columns), and everything ends above 78%. |
+| 2026-11-28 | **Second design, "Months"** (`References/image2.png`): 12 mini month calendars. **Both designs are offered** (Dots / Months picker). **The week starts by the device's region.** Built **before** the auto-update, which moves to v0.5.0. |
 
 ## 7. Open questions
 
@@ -228,18 +229,21 @@ Brand idea: every dot is a day you can't get back.
   so the commits are credited to the user.
 - Never commit secrets (signing keystore, keys). They would become public at launch.
 
-## 8. Milestones (proposed)
+## 8. Milestones
 
-Each milestone ends with a pushed commit, a git tag and a short changelog note.
+Each milestone ends with a pushed commit, a git tag, and a GitHub Release with notes.
+On 2026-11-28 the user chose to build the Months design before the auto-update, so the later milestones moved down one.
 
 | Tag         | Milestone         | Done when                                                                      |
 | ----------- | ----------------- | ------------------------------------------------------------------------------ |
 | `v0.0.1` ✅ | Concept & repo    | CONTEXT.md and the reference are on GitHub                                     |
 | `v0.1.0` ✅ | Scaffold          | Expo + TS project and dev build run on a device or emulator                    |
 | `v0.2.0` ✅ | Renderer          | The Kotlin renderer draws the year grid like the reference; preview in the app |
-| `v0.3.0`    | Set wallpaper     | A "Set wallpaper" button with lock / home / both                               |
-| `v0.4.0`    | Daily auto-update | Updates itself after midnight and survives reboot and time changes             |
-| `v0.5.0`    | Polish            | Settings saved, onboarding, battery-optimization hint, app icon                |
+| `v0.3.0` ✅ | Set wallpaper     | A "Set wallpaper" button with lock / home / both                               |
+| `v0.3.1` ✅ | Design polish     | 17-column layout clear of the clock, charging info and fingerprint sensor      |
+| `v0.4.0`    | Months design     | Second design (12 mini calendars) and a Dots / Months picker                   |
+| `v0.5.0`    | Daily auto-update | Updates itself after midnight and survives reboot and time changes             |
+| `v0.6.0`    | Polish            | Onboarding, battery-optimization hint, app icon                                |
 | `v1.0.0`    | Release           | Signed release build, Play Store listing assets                                |
 
 ## 9. Git / GitHub workflow (GitHub Flow)
@@ -302,3 +306,25 @@ Chosen to keep a full development history, show good practice on the user's prof
 - `WallpaperApplier`, `ScreenSize` and `EngineSettings` are plain Kotlin, with no Expo or React dependencies, so the
   background job can reuse them.
 - Tested on the S20 FE: target "both" applied at full 1080×2400 with no cropping or zoom.
+
+## 16. Months design (v0.4.0)
+
+- **Reference** (`References/image2.png`, an iPhone mockup on Sun 4 Jan 2026): 12 mini calendars in a 3 × 4 grid
+  (Jan Feb Mar / Apr May Jun / …), each a 7-column week grid with a small grey month name above it. Past days are
+  white, today is orange-red, future days are grey. Footer: `361d left · 1%`.
+- **Measured:** dots fill 54% of their spacing (the Dots design uses 71%). Months are 2 spacings apart horizontally.
+  Each month block is 8 spacings tall: the name 1.5 spacings above the first row, 6 week rows, and a 1.5-spacing gap.
+- **6 week rows are reserved per month**, so the blocks line up even when a month needs 4, 5 or 6 rows
+  (e.g. May 2026 with Sunday-first weeks needs 6).
+- **Week start = the device's region:** `android.icu.util.Calendar.getInstance().firstDayOfWeek`, which also follows
+  Android 14's "First day of week" setting. Per CLDR: US, Canada, **Pakistan** and India start on **Sunday**; the UK
+  and most of Europe on **Monday**. The test phone is `en-GB`, so Monday.
+- **Weekdays are computed with pure arithmetic** (Sakamoto's method), tested against `java.util.Calendar` for every
+  day of 2024–2030.
+- **Our palette, not the reference's:** black background, soft-white past days, red today, `#242424` future,
+  `#7A7A7A` month names, so the two designs feel like one app.
+- **Same safe area as the Dots design:** it starts at 27.65% and nothing is drawn below 78%. On 1080×2400: ~34 px
+  dot spacing, ~19 px dots, grid ~72% wide.
+- **Month names are English** for now (the whole UI is English); localizing them comes later.
+- **The chosen design is saved** in SharedPreferences (`design`) when the wallpaper is set, so the v0.5.0 background
+  job redraws the same design.
