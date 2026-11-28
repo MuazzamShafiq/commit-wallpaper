@@ -124,6 +124,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Footer clear of the fingerprint sensor:** the footer sat on the S20 FE's in-display sensor. Below the sensor there's no room, so we switched to a **17-column grid** (option C of 3 mockups: A = footer above the grid, B = smaller 15-column grid), with grid and footer **centered in a safe band from 23.3% to 86% of the height**. |
 | 2026-11-28 | **Keep the start, shrink the dots:** the footer overlapped the lock screen's charging info, so the first row stays at 27.65%, the dots are 10% smaller (still 17 columns), and everything ends above 78%. |
 | 2026-11-28 | **Second design, "Months"** (`References/image2.png`): 12 mini month calendars. **Both designs are offered** (Dots / Months picker). **The week starts by the device's region.** Built **before** the auto-update, which moves to v0.5.0. |
+| 2026-11-28 | **One footer for both designs:** the Months design uses the Dots footer (`33 days left · 90% complete`) instead of the compact `33d left · 90%`. |
 
 ## 7. Open questions
 
@@ -311,7 +312,8 @@ Chosen to keep a full development history, show good practice on the user's prof
 
 - **Reference** (`References/image2.png`, an iPhone mockup on Sun 4 Jan 2026): 12 mini calendars in a 3 × 4 grid
   (Jan Feb Mar / Apr May Jun / …), each a 7-column week grid with a small grey month name above it. Past days are
-  white, today is orange-red, future days are grey. Footer: `361d left · 1%`.
+  white, today is orange-red, future days are grey. Its footer was compact (`361d left · 1%`), but **at the user's
+  request both designs use the Dots footer** (`361 days left · 1% complete`) since v0.4.1.
 - **Measured:** dots fill 54% of their spacing (the Dots design uses 71%). Months are 2 spacings apart horizontally.
   Each month block is 8 spacings tall: the name 1.5 spacings above the first row, 6 week rows, and a 1.5-spacing gap.
 - **6 week rows are reserved per month**, so the blocks line up even when a month needs 4, 5 or 6 rows

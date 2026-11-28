@@ -15,7 +15,7 @@ Two designs to choose from:
 | One grid of 365 dots (366 in leap years)                                                                             | Twelve mini calendars; the week starts by your region                                                            |
 
 - Past days in soft white, today in red, future days dimmed
-- A footer shows how much of the year is left (`33 days left · 90% complete`, or `33d left · 90%`)
+- A footer shows how much of the year is left: `33 days left · 90% complete`
 - Laid out to stay clear of the lock-screen clock, charging info and in-display fingerprint sensors
 - Updates itself every night just after midnight, even when the app is closed or the phone restarted
 - You choose the lock screen, the home screen or both
