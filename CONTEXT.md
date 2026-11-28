@@ -126,6 +126,8 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Second design, "Months"** (`References/image2.png`): 12 mini month calendars. **Both designs are offered** (Dots / Months picker). **The week starts by the device's region.** Built **before** the auto-update, which moves to v0.5.0. |
 | 2026-11-28 | **One footer for both designs:** the Months design uses the Dots footer (`33 days left · 90% complete`) instead of the compact `33d left · 90%`. |
 | 2026-11-28 | **Themes (v0.6.0), mix-and-match:** 10 backgrounds in two families (dark / light), 5 textures as a **separate choice**, 8 accents for today's dot and the footer. **Past days always neutral** (soft white on dark, near-black on light). Mockups approved by the user. |
+| 2026-11-28 | **"Dots" renamed to "Year"** (picker: Year / Months), because both designs are made of dots. Renamed in code too (`YEAR`, id `"year"`); a saved `"dots"` still reads as Year. |
+| 2026-11-28 | **Full-screen preview:** tap the preview (or its expand icon). It shows the wallpaper pixel for pixel, with a quick Background / Texture / Color switcher and a Set wallpaper button. The lock-screen guide overlay was skipped, because OEM layouts differ. |
 
 ## 7. Open questions
 
@@ -388,3 +390,15 @@ Chosen to keep a full development history, show good practice on the user's prof
   (`getThemeCatalog`), a single source of truth for names and colors.
 - **Later:** custom color picker (premium idea), safe-area insets (controls slide under the nav bar), check that the
   lock-screen clock turns dark on light themes (Android derives it from the wallpaper colors).
+
+## 19. Full-screen preview (v0.6.0)
+
+- **Opens** by tapping the small preview or its expand icon; **closes** with ✕, the back button, or a swipe down. A tap on
+  the wallpaper hides or shows the controls.
+- **Pixel for pixel:** the render is the physical screen size, shown edge to edge in a Modal with translucent status
+  and navigation bars, like a real lock screen.
+- **Layout rule:** Set wallpaper and ✕ sit in the top bar; the bottom switcher (Background / Texture / Color tabs + one
+  row of options) is short enough to stay **below the footer** (~76% of the height). The first version stacked the
+  button in the bottom panel and covered the footer.
+- **Icons** (expand, close) are drawn with views; no icon font dependency.
+- **Note:** the design called "Dots" in older sections of this file is now **Year**.
