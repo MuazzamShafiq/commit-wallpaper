@@ -113,11 +113,30 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Launch target: before 2027-01-01.** The message: motivation for the new year, don't waste time. |
 | 2026-11-28 | **The name should carry motivation** (candidates in §10). |
 
+| 2026-11-28 | **Name: Commit.** Repo `commit-365` (private). |
+
 ## 7. Open questions
 
-1. App name (candidates in §10).
+1. Confirm the Play Store title and package ID (§10).
 
-## 10. Name (motivational, new-year launch)
+## 10. Name: **Commit** (DECIDED 2026-11-28)
+
+"Commit to your year." The word is also a git pun that suits a developer's portfolio.
+
+**Play Store check (2026-11-28):** "Commit" alone is already used by about 8 apps: two habit trackers, a focus timer,
+a goals app, fitness apps and others. None of them is a year-progress wallpaper. Store names don't have to be unique,
+but a plain "Commit" would be hard to find in search, so the store title needs a distinctive subtitle.
+
+- **Display name on the phone:** `Commit`
+- **Play Store title (proposed):** `Commit: Year in Dots` (20 characters)
+- **Android package ID (proposed):** `com.muazzamshafiq.commit`. **This can't be changed after the first Play upload.**
+- **GitHub repo:** `commit-365` (private until launch)
+
+**Market gap:** year-progress dot wallpapers already exist on **iOS** (e.g. "Daily - Life Calendar",
+"Year Progress: Widget"), using Shortcuts. No Android app found that sets the wallpaper automatically.
+Going Android-first fills that gap.
+
+### Name brainstorm archive
 
 Brand idea: every dot is a day you can't get back.
 
@@ -129,6 +148,40 @@ Brand idea: every dot is a day you can't get back.
 | Days Left | Direct urgency: "350 days left. Use them." |
 | Kairos | Greek for "the right moment"; feels premium |
 | Momentum | "Keep the streak alive. The year doesn't wait." |
+
+**One-word round** (the user asked for single words):
+
+- Wordplay: **Yearn** ⭐ (contains "year"; longing and drive), **Fugit** (*tempus fugit*, "time flies"), **Dayly**
+- Burning time: **Wick** ⭐, **Ember** ⭐, **Kindle**, **Spark**
+- Action: **Seize**, **Onward**, **Strive**, **Forge**, **Rise**
+- Time itself: **Kairos**, **Tempo**, **Sundial**, **Fleeting**, **Remain**
+
+**One-word round 2:**
+
+- Sky / Earth: **Orbit** ⭐ (a year = one trip around the sun), **Solstice**, **Equinox**, **Sol**, **Dawn**
+- New Year resolve: **Resolve** ⭐ (resolutions + determination), **Vow**, **Pledge**, **Intent**
+- Marking days: **Notch** ⭐ (notches carved on a wall to count days), **Etch**, **Mark**
+- Sand / clock: **Sands** ⭐ (sands of time), **Tock**, **Aeon**, **Morrow**
+- Journey / pace: **Pace**, **Stride**, **Summit**, **Ascend**
+- Light: **Blaze**, **Flicker**, **Afterglow**
+
+**One-word round 3:**
+
+- Other languages: **Diem** ⭐ (Latin "day", from *carpe diem*), **Kaizen** ⭐ (Japanese "continuous improvement"),
+  **Ima** (Japanese "now"), **Hoy** (Spanish "today"), **Waqt** (Urdu/Hindi "time"), **Junoon** (Urdu/Hindi "passion, obsession"),
+  **Lamha** (Urdu/Hindi "moment")
+- Drive / emotion: **Zeal** ⭐, **Drive**, **Verve**, **Grit**, **Hunger**
+- Compound words: **Daymark** ⭐ (a landmark sailors navigate by + a mark for each day), **Daybank**, **Tidemark**, **Yearlog**
+- Invented / brandable: **Dotly**, **Diemly**, **Dayzen**, **Nowly**
+
+**One-word round 4:**
+
+- Mythology: **Janus** ⭐ (Roman god of beginnings, who gave January its name; two faces looking at past and future),
+  **Horae** (goddesses of the seasons), **Aion** (eternal time), **Saturn** (god of time)
+- Fresh start: **Anew** ⭐, **Nova** ⭐ ("new", and a star that suddenly shines), **Renew**, **Restart**
+- Becoming: **Become** ⭐ ("who will you become this year?"), **Unfold**, **Persist**, **Chase**, **Commit** (a git pun)
+- Shape of a year: **Arc** ⭐ (the story arc of your year), **Zenith**, **Apex**, **Vita** (Latin "life")
+- Growth: **Bloom**, **Sprout**, **Ripen**, **Harvest**
 
 - The Play Store title can be up to 30 characters, e.g. `Make It Count - Year Wallpaper` (30). The keywords help people find it in search.
 - Check availability on the Play Store before finalizing.
