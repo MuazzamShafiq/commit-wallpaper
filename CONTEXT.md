@@ -33,9 +33,9 @@ An iPhone lock screen, Thursday Jan 15:
 
 This decides how the app is built on each platform. See open questions.
 
-## 4. Rendering (proposed, awaiting confirmation)
+## 4. Rendering (DECIDED)
 
-**Proposal: native Kotlin renderer on the device, no server.**
+**Native Kotlin renderer on the device, no server.** The user confirmed this because it makes customization possible later.
 
 - The midnight update runs while the app is closed, so React Native/JS isn't running.
   If the image is drawn in Kotlin (`android.graphics.Canvas` → `Bitmap`), the background job
@@ -108,24 +108,50 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 
 | 2026-11-28 | **Workflow: GitHub Flow** with issues, milestones, PRs and releases (§9). Chosen to build the user's GitHub profile and teach good practice. |
 
+| 2026-11-28 | **Rendering by code confirmed** (Kotlin renderer). Pre-made images used only as a visual test. |
+| 2026-11-28 | **Repo is private while building, then made public at launch. No license** (code visible but not reusable). |
+| 2026-11-28 | **Launch target: before 2027-01-01.** The message: motivation for the new year, don't waste time. |
+| 2026-11-28 | **The name should carry motivation** (candidates in §10). |
+
 ## 7. Open questions
 
-1. Rendering: confirm generating by code (§4) over pre-made images.
-2. App name (candidates in §10).
-3. Public or private repo, and which license if public.
+1. App name (candidates in §10).
 
-## 10. Name candidates
+## 10. Name (motivational, new-year launch)
 
-| Name | Idea |
-|------|------|
-| **Yearglass** | An hourglass for the year: the dots "fill up" as time passes |
-| DotYear | Plain and descriptive |
-| Dayfill | The year fills in one day at a time |
-| Tally | Marking off days, like a tally on a wall |
-| Memento | From *memento mori*: a daily reminder that time passes |
-| Year in Dots | Says exactly what it is |
+Brand idea: every dot is a day you can't get back.
 
-Before we pick one, check that it isn't already taken on the Play Store.
+| Name | Tagline idea |
+|------|--------------|
+| **Make It Count** ⭐ | "365 dots. Make each one count." |
+| Every Day Counts | "Watch your year fill up, one day at a time." |
+| Carpe 365 | From *carpe diem*, "seize the day", applied to a whole year |
+| Days Left | Direct urgency: "350 days left. Use them." |
+| Kairos | Greek for "the right moment"; feels premium |
+| Momentum | "Keep the streak alive. The year doesn't wait." |
+
+- The Play Store title can be up to 30 characters, e.g. `Make It Count - Year Wallpaper` (30). The keywords help people find it in search.
+- Check availability on the Play Store before finalizing.
+
+## 11. Launch timeline and Play Store risk
+
+- Today is 2026-11-28, about 33 days to launch.
+- **Risk:** new personal Google Play developer accounts must run a **closed test with at least 12 testers for
+  14 days in a row** before they can publish to production. Production review then takes a few days
+  more. (Policy as of Claude's latest info. Verify in Play Console.)
+- So the closed test must start by about **2026-12-10** to make 2027-01-01.
+- To do now: create the Play Console account ($25 one-time, identity check can take days) and line up 12+ testers.
+- Fallback: publish the APK on GitHub Releases or the website for New Year if Play approval is late.
+
+## 12. Repo visibility notes
+
+- Making the repo public later shows **all** history: commits with their original dates, branches, PRs,
+  issues, milestones and releases.
+- While private, the contribution graph shows anonymous squares only if "Include private contributions"
+  is turned on in the profile settings. Once public, the full details appear.
+- The git commit email (`muazzamshafiq11@gmail.com`) is the verified primary email on the GitHub account,
+  so the commits are credited to the user.
+- Never commit secrets (signing keystore, keys). They would become public at launch.
 
 ## 8. Milestones (proposed)
 
