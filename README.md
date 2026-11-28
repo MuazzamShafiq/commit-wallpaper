@@ -14,7 +14,7 @@ Two designs to choose from:
 | <img src="References/image1.png" alt="Reference for the Dots design: a 365-dot year progress wallpaper" width="220"> | <img src="References/image2.png" alt="Reference for the Months design: twelve mini month calendars" width="220"> |
 | One grid of 365 dots (366 in leap years)                                                                             | Twelve mini calendars; the week starts by your region                                                            |
 
-- Past days in soft white, today in red, future days dimmed
+- **Themes:** 10 backgrounds (5 dark, 5 light), 5 textures and 8 colors for today. Past days stay neutral, and every combination passes contrast checks
 - A footer shows how much of the year is left: `33 days left · 90% complete`
 - Laid out to stay clear of the lock-screen clock, charging info and in-display fingerprint sensors
 - Updates itself every night just after midnight, even when the app is closed or the phone restarted
@@ -36,7 +36,8 @@ Two designs to choose from:
 | v0.3.1  | Sensor-safe 17-column layout       |
 | v0.4.0  | Months design + design picker      |
 | v0.5.0  | Daily auto-update                  |
-| v0.6.0  | Polish & onboarding                |
+| v0.6.0  | Themes                             |
+| v0.7.0  | Launch polish                      |
 | v1.0.0  | Play Store release                 |
 
 See [CONTEXT.md](CONTEXT.md) for design decisions.

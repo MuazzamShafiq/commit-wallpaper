@@ -125,6 +125,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Keep the start, shrink the dots:** the footer overlapped the lock screen's charging info, so the first row stays at 27.65%, the dots are 10% smaller (still 17 columns), and everything ends above 78%. |
 | 2026-11-28 | **Second design, "Months"** (`References/image2.png`): 12 mini month calendars. **Both designs are offered** (Dots / Months picker). **The week starts by the device's region.** Built **before** the auto-update, which moves to v0.5.0. |
 | 2026-11-28 | **One footer for both designs:** the Months design uses the Dots footer (`33 days left · 90% complete`) instead of the compact `33d left · 90%`. |
+| 2026-11-28 | **Themes (v0.6.0), mix-and-match:** 10 backgrounds in two families (dark / light), 5 textures as a **separate choice**, 8 accents for today's dot and the footer. **Past days always neutral** (soft white on dark, near-black on light). Mockups approved by the user. |
 
 ## 7. Open questions
 
@@ -235,17 +236,18 @@ Brand idea: every dot is a day you can't get back.
 Each milestone ends with a pushed commit, a git tag, and a GitHub Release with notes.
 On 2026-11-28 the user chose to build the Months design before the auto-update, so the later milestones moved down one.
 
-| Tag         | Milestone         | Done when                                                                      |
-| ----------- | ----------------- | ------------------------------------------------------------------------------ |
-| `v0.0.1` ✅ | Concept & repo    | CONTEXT.md and the reference are on GitHub                                     |
-| `v0.1.0` ✅ | Scaffold          | Expo + TS project and dev build run on a device or emulator                    |
-| `v0.2.0` ✅ | Renderer          | The Kotlin renderer draws the year grid like the reference; preview in the app |
-| `v0.3.0` ✅ | Set wallpaper     | A "Set wallpaper" button with lock / home / both                               |
-| `v0.3.1` ✅ | Design polish     | 17-column layout clear of the clock, charging info and fingerprint sensor      |
-| `v0.4.0`    | Months design     | Second design (12 mini calendars) and a Dots / Months picker                   |
-| `v0.5.0`    | Daily auto-update | Updates itself after midnight and survives reboot and time changes             |
-| `v0.6.0`    | Polish            | Onboarding, battery-optimization hint, app icon                                |
-| `v1.0.0`    | Release           | Signed release build, Play Store listing assets                                |
+| Tag         | Milestone         | Done when                                                                       |
+| ----------- | ----------------- | ------------------------------------------------------------------------------- |
+| `v0.0.1` ✅ | Concept & repo    | CONTEXT.md and the reference are on GitHub                                      |
+| `v0.1.0` ✅ | Scaffold          | Expo + TS project and dev build run on a device or emulator                     |
+| `v0.2.0` ✅ | Renderer          | The Kotlin renderer draws the year grid like the reference; preview in the app  |
+| `v0.3.0` ✅ | Set wallpaper     | A "Set wallpaper" button with lock / home / both                                |
+| `v0.3.1` ✅ | Design polish     | 17-column layout clear of the clock, charging info and fingerprint sensor       |
+| `v0.4.0`    | Months design     | Second design (12 mini calendars) and a Dots / Months picker                    |
+| `v0.5.0`    | Daily auto-update | Updates itself after midnight and survives reboot and time changes              |
+| `v0.6.0`    | Themes            | Backgrounds, textures and accents, with contrast tests                          |
+| `v0.7.0`    | Launch polish     | App icon, onboarding, safe areas, release signing, privacy policy, store assets |
+| `v1.0.0`    | Release           | Signed release build, Play Store listing assets                                 |
 
 ## 9. Git / GitHub workflow (GitHub Flow)
 
@@ -358,3 +360,31 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Still to verify:** the first real midnight (night of Nov 28–29), and a phone restart (expect `boot · …` in the log).
 - **Later (v0.6.0):** Samsung "Sleeping apps" / battery optimization hint. **Launch check:** Play policy for
   `SCHEDULE_EXACT_ALARM` (not the restricted `USE_EXACT_ALARM`).
+
+## 18. Themes (v0.6.0)
+
+- **Backgrounds (10):** dark: Black `#000000`, Charcoal `#121212`, Graphite `#1C1C1E`, Midnight `#0B1220`, Espresso
+  `#17120F`; light: Paper `#FAFAF7`, Cream `#F3EDE2`, Sand `#E9E2D5`, Mist `#E6E9ED`, Stone `#DCDAD5`.
+- **Derived from the family:** dark: past `#E6E6E6`, future = background mixed 14% toward white, grey text `#7A7A7A`;
+  light: past `#1E1E1E`, future = background mixed 11% toward black, grey text `#6B6B6B`. The default (Black, None,
+  Red) keeps the previously approved look (future `#242424`).
+- **Accents (8), each with a dark-background and a light-background shade:** Red, Orange, Gold, Green, Teal, Sky,
+  Violet, Pink. They're used for today's dot **and** the footer highlight. The pickers show the shade for the chosen
+  background.
+- **Contrast found by measuring, not guessing:** the light shades of Orange (2.61:1), Gold (2.55), Green (2.77) and Teal
+  (2.96) were below 3:1 on Stone, so they were darkened 5–13% (Orange `#C15817`, Gold `#996E09`, Green `#278840`,
+  Teal `#0D857B`).
+- **CI contrast tests for all 80 background × accent combinations:** today and footer ≥ 3:1, past ≥ 7:1, grey text ≥
+  3:1, future ≥ 1.2:1 and ≥ 3:1 from past, and today vs past **ΔE ≥ 40** (CIELAB). Brightness contrast alone wrongly
+  flagged gold-vs-white, which differs in hue, not brightness.
+- **Textures (5):** None, Grain, Vignette, Paper, Carbon. Drawn in code (`TextureGenerator`, pure Kotlin) with a **fixed
+  seed**, so they look identical every day; ported from the approved Pillow mockups. Grain, paper and carbon keep the
+  average color. On pure Black, textures can only lighten, so they're faint there; they work best on Charcoal, Graphite
+  and Midnight.
+- **The textured background is cached** (size + color + texture), so a QA year renders the texture once.
+- **Saved with Set wallpaper** (background, texture, accent in SharedPreferences); the midnight update uses the saved
+  theme. Changing pickers without setting only changes the preview.
+- **App:** the preview is pinned at the top and the controls scroll beneath it. The theme catalog comes from Kotlin
+  (`getThemeCatalog`), a single source of truth for names and colors.
+- **Later:** custom color picker (premium idea), safe-area insets (controls slide under the nav bar), check that the
+  lock-screen clock turns dark on light themes (Android derives it from the wallpaper colors).
