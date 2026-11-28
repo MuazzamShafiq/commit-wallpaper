@@ -115,9 +115,11 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 
 | 2026-11-28 | **Name: Commit.** Repo `commit-365` (private). |
 
+| 2026-11-28 | **Store title `Commit: Days Left Wallpaper`, package ID `com.muazzamshafiq.commit`.** |
+
 ## 7. Open questions
 
-1. Confirm the Play Store title and package ID (§10).
+_(none right now)_
 
 ## 10. Name: **Commit** (DECIDED 2026-11-28)
 
@@ -128,8 +130,21 @@ a goals app, fitness apps and others. None of them is a year-progress wallpaper.
 but a plain "Commit" would be hard to find in search, so the store title needs a distinctive subtitle.
 
 - **Display name on the phone:** `Commit`
-- **Play Store title (proposed):** `Commit: Year in Dots` (20 characters)
-- **Android package ID (proposed):** `com.muazzamshafiq.commit`. **This can't be changed after the first Play upload.**
+- **Play Store title (DECIDED):** `Commit: Days Left Wallpaper` (27 characters). It can still be changed later.
+- **Short description (draft):** "365 dots on your lock screen. Watch your year fill up. Make every day count."
+- **Store title candidates** (30-character limit; length in brackets):
+  - Search-focused: `Commit: Days Left Wallpaper` (27), `Commit: Year Progress Dots` (26), `Commit: 365 Days Wallpaper` (26),
+    `Commit: Year Progress` (21), `Commit: Life Calendar` (21)
+  - Motivational: `Commit: Make Every Day Count` (28), `Commit: Don't Waste a Day` (25), `Commit: Own Your Year` (21)
+  - Balanced: `Commit: Year in Dots` (20), `Commit: Your Year in Dots` (25), `Commit: Days Left This Year` (27)
+  - Too long: `Commit: Year Progress Wallpaper` (31)
+  - Whatever keywords the title leaves out go in the 80-character **short description**.
+    Play policy bans words like "best", "#1", "free" and emojis in titles.
+- **Android package ID (DECIDED):** `com.muazzamshafiq.commit`. **This can't be changed after the first Play upload.**
+  - Future apps will use the Play developer account name instead: `com.<developername>.<app>`.
+  - It's the app's unique ID across Android. It appears in the Play Store URL (`...details?id=<package>`), on the phone
+    (Settings → Apps, app data folders), in Expo `app.json` → `android.package`, and as `applicationId` in Gradle.
+  - Changing it later means a brand-new app listing, which loses installs, reviews and users.
 - **GitHub repo:** `commit-365` (private until launch)
 
 **Market gap:** year-progress dot wallpapers already exist on **iOS** (e.g. "Daily - Life Calendar",
