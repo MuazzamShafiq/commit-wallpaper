@@ -246,8 +246,8 @@ On 2026-11-28 the user chose to build the Months design before the auto-update, 
 | `v0.2.0` ✅ | Renderer          | The Kotlin renderer draws the year grid like the reference; preview in the app  |
 | `v0.3.0` ✅ | Set wallpaper     | A "Set wallpaper" button with lock / home / both                                |
 | `v0.3.1` ✅ | Design polish     | 17-column layout clear of the clock, charging info and fingerprint sensor       |
-| `v0.4.0`    | Months design     | Second design (12 mini calendars) and a Dots / Months picker                    |
-| `v0.5.0`    | Daily auto-update | Updates itself after midnight and survives reboot and time changes              |
+| `v0.4.0` ✅ | Months design     | Second design (12 mini calendars) and a Dots / Months picker                    |
+| `v0.5.0` ✅ | Daily auto-update | Updates itself after midnight and survives reboot and time changes              |
 | `v0.6.0`    | Themes            | Backgrounds, textures and accents, with contrast tests                          |
 | `v0.7.0`    | Launch polish     | App icon, onboarding, safe areas, release signing, privacy policy, store assets |
 | `v1.0.0`    | Release           | Signed release build, Play Store listing assets                                 |
@@ -360,7 +360,9 @@ Chosen to keep a full development history, show good practice on the user's prof
   wallpaper and re-armed the alarm.
 - **Test limitation:** `cmd jobscheduler run -f` doesn't start this periodic job from a killed process right after
   it has run. That's a quirk of the test command; natural hourly runs show up in `lastCheck`.
-- **Still to verify:** the first real midnight (night of Nov 28–29), and a phone restart (expect `boot · …` in the log).
+- **First real midnight verified (2026-11-29):** `00:00:12 · alarm · updated` (7 s after the 00:00:05 alarm), lock screen
+  showed 32 days left · 91% complete, next alarm re-armed for 2026-11-30 00:00:05. The hourly catch-up job also ran
+  on its own (`22:20:27 · catch-up · up-to-date`). **Still to verify:** a phone restart (expect `boot · …`).
 - **Later (v0.7.0):** Samsung "Sleeping apps" / battery optimization hint. **Launch check:** Play policy for
   `SCHEDULE_EXACT_ALARM` (not the restricted `USE_EXACT_ALARM`).
 
