@@ -65,7 +65,35 @@ npm run typecheck
 npm run format:check   # npm run format to fix
 ```
 
-CI runs all three on every pull request.
+```bash
+# Kotlin unit tests for the wallpaper engine (year math, layout, footer text)
+cd android && ./gradlew :wallpaper-engine:testDebugUnitTest
+```
+
+CI runs all of these on every pull request.
+
+### Visual QA: render every day of the year
+
+1. In a dev build, tap a year under **Dev: render every day for QA**.
+2. Wait for "Rendered N days" (about 3 minutes on a mid-range phone).
+3. `npm run renders:pull -- 2026`, then open `renders/2026/index.html`. It's a contact sheet of every day.
+
+## Architecture
+
+```
+App.tsx (preview UI)
+  └─ modules/wallpaper-engine (local Expo module)
+       ├─ index.ts                 typed JS API: renderPreview(), renderYear(), getScreenSize()
+       └─ android/…/engine/
+            ├─ YearProgress.kt     day of year, leap years, days left, percent (pure Kotlin)
+            ├─ WallpaperLayout.kt  dot positions and sizes from screen size (pure Kotlin)
+            ├─ FooterText.kt       "X days left · Y% complete" (pure Kotlin)
+            ├─ WallpaperStyle.kt   colors
+            ├─ WallpaperRenderer.kt  draws the Bitmap with android.graphics.Canvas
+            └─ WallpaperEngineModule.kt  Expo module bridge
+```
+
+The renderer is native, so the daily background update (v0.4.0) can draw the wallpaper without starting React Native.
 
 ### Workflow
 

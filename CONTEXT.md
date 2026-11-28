@@ -116,6 +116,8 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Name: Commit.** Repo `commit-365` (private). |
 
 | 2026-11-28 | **Store title `Commit: Days Left Wallpaper`, package ID `com.muazzamshafiq.commit`.** |
+| 2026-11-28 | **No GitHub project board.** The user found it not useful enough; issues, milestones and PRs are enough. |
+| 2026-11-28 | **The footer handles the last days:** "1 day left" (singular) on Dec 30, "Last day · 100% complete" on Dec 31. |
 
 ## 7. Open questions
 
@@ -225,22 +227,21 @@ Brand idea: every dot is a day you can't get back.
 
 Each milestone ends with a pushed commit, a git tag and a short changelog note.
 
-| Tag      | Milestone         | Done when                                                                      |
-| -------- | ----------------- | ------------------------------------------------------------------------------ |
-| `v0.0.1` | Concept & repo    | CONTEXT.md and the reference are on GitHub                                     |
-| `v0.1.0` | Scaffold          | Expo + TS project and dev build run on a device or emulator                    |
-| `v0.2.0` | Renderer          | The Kotlin renderer draws the year grid like the reference; preview in the app |
-| `v0.3.0` | Set wallpaper     | A "Set wallpaper" button with lock / home / both                               |
-| `v0.4.0` | Daily auto-update | Updates itself after midnight and survives reboot and time changes             |
-| `v0.5.0` | Polish            | Settings saved, onboarding, battery-optimization hint, app icon                |
-| `v1.0.0` | Release           | Signed release build, Play Store listing assets                                |
+| Tag         | Milestone         | Done when                                                                      |
+| ----------- | ----------------- | ------------------------------------------------------------------------------ |
+| `v0.0.1` ✅ | Concept & repo    | CONTEXT.md and the reference are on GitHub                                     |
+| `v0.1.0` ✅ | Scaffold          | Expo + TS project and dev build run on a device or emulator                    |
+| `v0.2.0`    | Renderer          | The Kotlin renderer draws the year grid like the reference; preview in the app |
+| `v0.3.0`    | Set wallpaper     | A "Set wallpaper" button with lock / home / both                               |
+| `v0.4.0`    | Daily auto-update | Updates itself after midnight and survives reboot and time changes             |
+| `v0.5.0`    | Polish            | Settings saved, onboarding, battery-optimization hint, app icon                |
+| `v1.0.0`    | Release           | Signed release build, Play Store listing assets                                |
 
 ## 9. Git / GitHub workflow (GitHub Flow)
 
 Chosen to keep a full development history, show good practice on the user's profile, and teach GitHub along the way.
 
 - **GitHub Milestones** = the milestones in §8. **Issues** = individual tasks, each attached to a milestone.
-- **Project board** (Kanban: Todo → In progress → Done) tracks the issues.
 - **One branch per issue or feature**, e.g. `feat/kotlin-renderer` or `fix/midnight-timezone`. `main` must always work.
 - **Conventional Commits:** `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `ci:`.
   Small commits that each do one thing.
@@ -263,3 +264,13 @@ Chosen to keep a full development history, show good practice on the user's prof
   adb reverse tcp:8081 tcp:8081 && npx expo start --dev-client
   ```
 - **Percent rule:** the percentage is floored (Nov 28 = day 332 → 90%), so 100% only shows on Dec 31.
+
+## 14. Renderer notes (v0.2.0)
+
+- **Measured from the reference:** 15 columns; dot spacing = 0.569 × width / 14; dot diameter = 0.71 × spacing;
+  today's dot 1.15× larger and brighter; grid centered at 55.2% of the height; footer 1.7 spacings below the last row;
+  text size 0.037 × width.
+- **Colors:** past `#C8423A`, today `#FF4D42`, future `#242424`, muted text `#7A7A7A`, background `#000000`.
+- **Layout math is pure Kotlin** (no Android imports), so it's unit-tested on the JVM and in CI.
+- **QA:** all of 2026 (365 days) and 2028 (366 days) rendered on the S20 FE and checked against the reference.
+- **Speed:** about 0.5 s per 1080×2400 PNG on the S20 FE, which is fine for one render a day.

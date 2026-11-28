@@ -39,3 +39,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Visual QA renders (npm run renders:pull)
+/renders
+
+# Local Expo module build output
+modules/*/android/build/
+modules/*/android/.gradle/
