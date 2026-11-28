@@ -17,15 +17,16 @@ data class WallpaperLayout(
 )
 
 /**
- * Proportions measured from the reference wallpaper (References/image.png).
+ * Proportions first measured from the reference wallpaper (References/image.png), then
+ * enlarged 1.45× at the user's request (option C) so the grid fills more of the screen.
  * Sizes are relative to the screen width so the grid keeps its look on any phone.
  */
 data class LayoutSpec(
   val columns: Int = 15,
-  /** Distance from the first to the last column's center, as a share of the width. */
-  val gridSpanFraction: Float = 0.569f,
+  /** Distance from the first to the last column's center, as a share of the width (0.569 × 1.45). */
+  val gridSpanFraction: Float = 0.825f,
   /** Largest share of the height the grid may use (for short or wide screens). */
-  val maxGridHeightFraction: Float = 0.5f,
+  val maxGridHeightFraction: Float = 0.62f,
   /** Dot diameter as a share of the dot spacing. */
   val dotFill: Float = 0.71f,
   /** Today's dot is drawn slightly larger. */

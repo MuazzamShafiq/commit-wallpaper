@@ -37,6 +37,15 @@ class LayoutCalculatorTest {
   }
 
   @Test
+  fun `grid spans about 83 percent of a 1080x2400 screen`() {
+    val layout = LayoutCalculator.compute(1080, 2400, jan15)
+    val left = layout.dots.minOf { it.cx - it.radius }
+    val right = layout.dots.maxOf { it.cx + it.radius }
+    val widthShare = (right - left) / 1080f
+    assertTrue("grid covers $widthShare of the width", widthShare in 0.80f..0.90f)
+  }
+
+  @Test
   fun `today's dot is larger than the others`() {
     val layout = LayoutCalculator.compute(1080, 2400, jan15)
     assertTrue(layout.dots[14].radius > layout.dots[0].radius)
@@ -48,8 +57,8 @@ class LayoutCalculatorTest {
       val layout = LayoutCalculator.compute(w, h, jan15)
       val top = layout.dots.minOf { it.cy - it.radius }
       val bottom = layout.footerCenterY + layout.textSize
-      assertTrue("$w x $h: grid starts too high ($top)", top > h * 0.25f)
-      assertTrue("$w x $h: footer too low ($bottom)", bottom < h * 0.88f)
+      assertTrue("$w x $h: grid starts too high ($top)", top > h * 0.2f)
+      assertTrue("$w x $h: footer too low ($bottom)", bottom < h * 0.93f)
       assertTrue(layout.dots.all { it.cx - it.radius > 0 && it.cx + it.radius < w })
     }
   }
