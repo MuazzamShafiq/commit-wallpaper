@@ -11,15 +11,27 @@ import {
 
 import {
   type RenderedImage,
+  type WallpaperDesign,
   type WallpaperTarget,
   getSettings,
   renderPreview,
   setWallpaper,
 } from './modules/wallpaper-engine';
 import { DevTools } from './src/components/DevTools';
-import { TargetPicker } from './src/components/TargetPicker';
+import { type SegmentOption, SegmentedControl } from './src/components/SegmentedControl';
 import { WallpaperPreview } from './src/components/WallpaperPreview';
 import { colors } from './src/theme/colors';
+
+const DESIGN_OPTIONS: SegmentOption<WallpaperDesign>[] = [
+  { value: 'dots', label: 'Dots' },
+  { value: 'months', label: 'Months' },
+];
+
+const TARGET_OPTIONS: SegmentOption<WallpaperTarget>[] = [
+  { value: 'lock', label: 'Lock screen' },
+  { value: 'home', label: 'Home screen' },
+  { value: 'both', label: 'Both' },
+];
 
 const TARGET_NAMES: Record<WallpaperTarget, string> = {
   lock: 'lock screen',
@@ -33,21 +45,29 @@ export default function App() {
   const window = useWindowDimensions();
   const [preview, setPreview] = useState<RenderedImage | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
-  const [target, setTarget] = useState<WallpaperTarget>(() => getSettings().target);
+  const [saved] = useState(getSettings);
+  const [design, setDesign] = useState<WallpaperDesign>(saved.design);
+  const [target, setTarget] = useState<WallpaperTarget>(saved.target);
   const [applying, setApplying] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
+  // Re-render the preview whenever the design changes; ignore results from an older choice.
   useEffect(() => {
-    renderPreview()
-      .then(setPreview)
-      .catch((e: unknown) => setPreviewError(String(e)));
-  }, []);
+    let current = true;
+    setPreviewError(null);
+    renderPreview({ design })
+      .then((image) => current && setPreview(image))
+      .catch((e: unknown) => current && setPreviewError(String(e)));
+    return () => {
+      current = false;
+    };
+  }, [design]);
 
   async function apply() {
     setApplying(true);
     setStatus(null);
     try {
-      await setWallpaper(target);
+      await setWallpaper(target, design);
       setStatus({ kind: 'success', message: `Wallpaper set on your ${TARGET_NAMES[target]}` });
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
@@ -60,9 +80,23 @@ export default function App() {
     <View style={styles.container}>
       <Text style={styles.title}>Commit</Text>
 
-      <WallpaperPreview preview={preview} error={previewError} height={window.height * 0.52} />
+      <WallpaperPreview preview={preview} error={previewError} height={window.height * 0.46} />
 
-      <TargetPicker value={target} onChange={setTarget} disabled={applying} />
+      <SegmentedControl
+        accessibilityLabel="Design"
+        options={DESIGN_OPTIONS}
+        value={design}
+        onChange={setDesign}
+        disabled={applying}
+      />
+
+      <SegmentedControl
+        accessibilityLabel="Where to set the wallpaper"
+        options={TARGET_OPTIONS}
+        value={target}
+        onChange={setTarget}
+        disabled={applying}
+      />
 
       <Pressable
         accessibilityRole="button"
@@ -83,7 +117,7 @@ export default function App() {
         {status?.message ?? ' '}
       </Text>
 
-      {__DEV__ && <DevTools />}
+      {__DEV__ && <DevTools design={design} />}
 
       <StatusBar style="light" />
     </View>
@@ -96,7 +130,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 18,
+    gap: 14,
   },
   title: {
     color: colors.accent,

@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { renderYear } from '../../modules/wallpaper-engine';
+import { type WallpaperDesign, renderYear } from '../../modules/wallpaper-engine';
 import { colors } from '../theme/colors';
 
 /** Dev-only: renders every day of a year for visual QA (see scripts/pull-renders.mjs). */
-export function DevTools() {
+export function DevTools({ design }: { design: WallpaperDesign }) {
   const [status, setStatus] = useState<string | null>(null);
 
   async function renderAllDays(year: number) {
-    setStatus(`Rendering ${year}…`);
+    setStatus(`Rendering ${year} (${design})…`);
     try {
-      const result = await renderYear(year);
-      setStatus(`Rendered ${result.count} days of ${year}`);
+      const result = await renderYear(year, design);
+      setStatus(`Rendered ${result.count} days of ${year} (${design})`);
     } catch (e) {
       setStatus(`Failed: ${String(e)}`);
     }
