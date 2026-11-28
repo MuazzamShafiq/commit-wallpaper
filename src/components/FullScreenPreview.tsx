@@ -116,8 +116,10 @@ export function FullScreenPreview({
 
       {controlsVisible && (
         <>
-          {/* Top: where to set it, and set it. One unit, in the empty area kept for the lock-screen clock. */}
-          <View style={styles.topBar} pointerEvents="box-none">
+          {/* Top row: close, then where-to-set + Set wallpaper as one unit (centered), then a slot for
+              the rendering spinner that keeps the group centered. All of it sits in the empty area kept
+              for the lock-screen clock. */}
+          <View style={styles.topRow} pointerEvents="box-none">
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close full-screen preview"
@@ -127,39 +129,46 @@ export function FullScreenPreview({
             >
               <CloseIcon />
             </Pressable>
-            <View style={styles.topRight}>
+            <View style={styles.applyColumn} pointerEvents="box-none">
+              <View style={styles.applyGroup}>
+                <SegmentedControl
+                  compact
+                  accessibilityLabel="Where to set the wallpaper"
+                  options={TARGET_OPTIONS}
+                  value={target}
+                  onChange={onTargetChange}
+                  disabled={applying}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={applying}
+                  onPress={onSetWallpaper}
+                  style={({ pressed }) => [
+                    styles.setButton,
+                    (pressed || applying) && styles.pressed,
+                  ]}
+                >
+                  {applying ? (
+                    <ActivityIndicator color={colors.textPrimary} size="small" />
+                  ) : (
+                    <Text style={styles.setButtonText}>Set wallpaper</Text>
+                  )}
+                </Pressable>
+              </View>
+            </View>
+            <View style={styles.sideSlot}>
               {rendering && <ActivityIndicator color={colors.textPrimary} />}
-              <SegmentedControl
-                compact
-                accessibilityLabel="Design"
-                options={DESIGN_OPTIONS}
-                value={design}
-                onChange={onDesignChange}
-                disabled={applying}
-              />
             </View>
           </View>
-          <View style={styles.applyGroup}>
+          <View style={styles.designToggle} pointerEvents="box-none">
             <SegmentedControl
               compact
-              accessibilityLabel="Where to set the wallpaper"
-              options={TARGET_OPTIONS}
-              value={target}
-              onChange={onTargetChange}
+              accessibilityLabel="Design"
+              options={DESIGN_OPTIONS}
+              value={design}
+              onChange={onDesignChange}
               disabled={applying}
             />
-            <Pressable
-              accessibilityRole="button"
-              disabled={applying}
-              onPress={onSetWallpaper}
-              style={({ pressed }) => [styles.setButton, (pressed || applying) && styles.pressed]}
-            >
-              {applying ? (
-                <ActivityIndicator color={colors.textPrimary} size="small" />
-              ) : (
-                <Text style={styles.setButtonText}>Set wallpaper</Text>
-              )}
-            </Pressable>
           </View>
           {statusMessage && (
             <View style={styles.toast} pointerEvents="none">
@@ -236,32 +245,39 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  topBar: {
+  topRow: {
     position: 'absolute',
     top: 48,
-    left: 20,
-    right: 20,
+    left: 16,
+    right: 16,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  applyColumn: {
+    flex: 1,
     alignItems: 'center',
   },
-  // Target picker with the Set button attached below it, same width. Ends at ~20% of the height,
-  // above the grid (~28%).
-  topRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
+  // Target picker with the Set button attached below it, same width.
   applyGroup: {
-    position: 'absolute',
-    top: 100,
-    alignSelf: 'center',
     alignItems: 'stretch',
     gap: 6,
   },
+  // Same width as the close button, so the apply group stays centered on the screen.
+  sideSlot: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Below the apply group; ends at ~22% of the height, above the grid (~28%).
+  designToggle: {
+    position: 'absolute',
+    top: 144,
+    alignSelf: 'center',
+  },
   toast: {
     position: 'absolute',
-    top: 200,
+    top: 192,
     alignSelf: 'center',
     backgroundColor: 'rgba(0,0,0,0.7)',
     borderRadius: 12,
