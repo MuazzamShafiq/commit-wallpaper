@@ -28,13 +28,14 @@ import {
 } from './modules/wallpaper-engine';
 import { AutoUpdateCard } from './src/components/AutoUpdateCard';
 import { DevTools } from './src/components/DevTools';
+import { FullScreenPreview } from './src/components/FullScreenPreview';
 import { type SegmentOption, SegmentedControl } from './src/components/SegmentedControl';
 import { ThemePicker } from './src/components/ThemePicker';
 import { WallpaperPreview } from './src/components/WallpaperPreview';
 import { colors } from './src/theme/colors';
 
 const DESIGN_OPTIONS: SegmentOption<WallpaperDesign>[] = [
-  { value: 'dots', label: 'Dots' },
+  { value: 'year', label: 'Year' },
   { value: 'months', label: 'Months' },
 ];
 
@@ -66,6 +67,8 @@ export default function App() {
     accent: saved.accent,
   });
   const [applying, setApplying] = useState(false);
+  const [rendering, setRendering] = useState(false);
+  const [fullScreen, setFullScreen] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [autoUpdate, setAutoUpdateStatus] = useState<AutoUpdateStatus>(getAutoUpdateStatus);
 
@@ -87,9 +90,11 @@ export default function App() {
   useEffect(() => {
     let current = true;
     setPreviewError(null);
+    setRendering(true);
     renderPreview({ design, ...theme })
       .then((image) => current && setPreview(image))
-      .catch((e: unknown) => current && setPreviewError(String(e)));
+      .catch((e: unknown) => current && setPreviewError(String(e)))
+      .finally(() => current && setRendering(false));
     return () => {
       current = false;
     };
@@ -118,7 +123,12 @@ export default function App() {
       {/* The preview stays pinned while the controls scroll, so every change is visible. */}
       <View style={styles.header}>
         <Text style={styles.title}>Commit</Text>
-        <WallpaperPreview preview={preview} error={previewError} height={window.height * 0.36} />
+        <WallpaperPreview
+          preview={preview}
+          error={previewError}
+          height={window.height * 0.36}
+          onExpand={() => setFullScreen(true)}
+        />
       </View>
 
       <ScrollView contentContainerStyle={styles.container}>
@@ -175,6 +185,19 @@ export default function App() {
           />
         )}
       </ScrollView>
+      <FullScreenPreview
+        visible={fullScreen}
+        preview={preview}
+        rendering={rendering}
+        catalog={catalog}
+        theme={theme}
+        onThemeChange={setTheme}
+        onSetWallpaper={apply}
+        applying={applying}
+        statusMessage={status?.message ?? null}
+        onClose={() => setFullScreen(false)}
+      />
+
       <StatusBar style="light" />
     </View>
   );
@@ -197,7 +220,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 18,
     paddingTop: 18,
-    paddingBottom: 48,
+    // Room to scroll past the navigation bar; proper safe-area insets come in v0.7.0.
+    paddingBottom: 120,
   },
   title: {
     color: colors.accent,
