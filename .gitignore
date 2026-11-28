@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Visual QA renders (npm run renders:pull)
+/renders

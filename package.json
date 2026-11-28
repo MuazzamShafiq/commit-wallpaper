@@ -23,7 +23,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "renders:pull": "node scripts/pull-renders.mjs"
   },
   "private": true
 }
