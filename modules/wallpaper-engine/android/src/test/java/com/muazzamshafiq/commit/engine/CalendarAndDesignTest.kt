@@ -27,17 +27,8 @@ class CalendarAndDesignTest {
   }
 
   @Test
-  fun `compact footer matches image2 and handles the last days`() {
-    assertEquals("361d left · 1%", FooterText.compact(YearProgress.of(2026, 1, 4)).full)
-    assertEquals("1d left · 99%", FooterText.compact(YearProgress.of(2026, 12, 30)).full)
-    assertEquals("Last day · 100%", FooterText.compact(YearProgress.of(2026, 12, 31)).full)
-  }
-
-  @Test
-  fun `each design uses its own footer`() {
-    val jan4 = YearProgress.of(2026, 1, 4)
-    assertEquals("361 days left · 1% complete", FooterText.forDesign(WallpaperDesign.DOTS, jan4).full)
-    assertEquals("361d left · 1%", FooterText.forDesign(WallpaperDesign.MONTHS, jan4).full)
+  fun `both designs share the full footer, including on Jan 4 from image2`() {
+    assertEquals("361 days left · 1% complete", FooterText.of(YearProgress.of(2026, 1, 4)).full)
   }
 
   @Test
