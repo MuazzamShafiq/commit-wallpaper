@@ -7,17 +7,20 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  View,
   useWindowDimensions,
 } from 'react-native';
 
 import {
   type AutoUpdateStatus,
   type RenderedImage,
+  type ThemeChoice,
   type WallpaperDesign,
   type WallpaperTarget,
   ensureUpToDate,
   getAutoUpdateStatus,
   getSettings,
+  getThemeCatalog,
   openExactAlarmSettings,
   renderPreview,
   setAutoUpdate,
@@ -26,6 +29,7 @@ import {
 import { AutoUpdateCard } from './src/components/AutoUpdateCard';
 import { DevTools } from './src/components/DevTools';
 import { type SegmentOption, SegmentedControl } from './src/components/SegmentedControl';
+import { ThemePicker } from './src/components/ThemePicker';
 import { WallpaperPreview } from './src/components/WallpaperPreview';
 import { colors } from './src/theme/colors';
 
@@ -55,6 +59,12 @@ export default function App() {
   const [saved] = useState(getSettings);
   const [design, setDesign] = useState<WallpaperDesign>(saved.design);
   const [target, setTarget] = useState<WallpaperTarget>(saved.target);
+  const [catalog] = useState(getThemeCatalog);
+  const [theme, setTheme] = useState<ThemeChoice>({
+    background: saved.background,
+    texture: saved.texture,
+    accent: saved.accent,
+  });
   const [applying, setApplying] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [autoUpdate, setAutoUpdateStatus] = useState<AutoUpdateStatus>(getAutoUpdateStatus);
@@ -73,23 +83,23 @@ export default function App() {
     return () => subscription.remove();
   }, [refreshAutoUpdate]);
 
-  // Re-render the preview whenever the design changes; ignore results from an older choice.
+  // Re-render the preview whenever the design or theme changes; ignore results from an older choice.
   useEffect(() => {
     let current = true;
     setPreviewError(null);
-    renderPreview({ design })
+    renderPreview({ design, ...theme })
       .then((image) => current && setPreview(image))
       .catch((e: unknown) => current && setPreviewError(String(e)));
     return () => {
       current = false;
     };
-  }, [design]);
+  }, [design, theme]);
 
   async function apply() {
     setApplying(true);
     setStatus(null);
     try {
-      await setWallpaper(target, design);
+      await setWallpaper({ target, design, ...theme });
       setStatus({ kind: 'success', message: `Wallpaper set on your ${TARGET_NAMES[target]}` });
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
@@ -104,63 +114,69 @@ export default function App() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Commit</Text>
+    <View style={styles.screen}>
+      {/* The preview stays pinned while the controls scroll, so every change is visible. */}
+      <View style={styles.header}>
+        <Text style={styles.title}>Commit</Text>
+        <WallpaperPreview preview={preview} error={previewError} height={window.height * 0.36} />
+      </View>
 
-      <WallpaperPreview preview={preview} error={previewError} height={window.height * 0.42} />
-
-      <SegmentedControl
-        accessibilityLabel="Design"
-        options={DESIGN_OPTIONS}
-        value={design}
-        onChange={setDesign}
-        disabled={applying}
-      />
-
-      <SegmentedControl
-        accessibilityLabel="Where to set the wallpaper"
-        options={TARGET_OPTIONS}
-        value={target}
-        onChange={setTarget}
-        disabled={applying}
-      />
-
-      <Pressable
-        accessibilityRole="button"
-        disabled={applying}
-        onPress={apply}
-        style={({ pressed }) => [styles.button, (pressed || applying) && styles.buttonPressed]}
-      >
-        {applying ? (
-          <ActivityIndicator color={colors.textPrimary} />
-        ) : (
-          <Text style={styles.buttonText}>Set wallpaper</Text>
-        )}
-      </Pressable>
-
-      <Text
-        style={[styles.status, status?.kind === 'error' ? styles.statusError : styles.statusOk]}
-      >
-        {status?.message ?? ' '}
-      </Text>
-
-      <AutoUpdateCard
-        status={autoUpdate}
-        onToggle={toggleAutoUpdate}
-        onAllowExactAlarms={openExactAlarmSettings}
-      />
-
-      {__DEV__ && (
-        <DevTools
-          design={design}
-          log={autoUpdate.log}
-          lastCheck={autoUpdate.lastCheck}
-          onChanged={refreshAutoUpdate}
+      <ScrollView contentContainerStyle={styles.container}>
+        <SegmentedControl
+          accessibilityLabel="Design"
+          options={DESIGN_OPTIONS}
+          value={design}
+          onChange={setDesign}
+          disabled={applying}
         />
-      )}
 
+        <ThemePicker catalog={catalog} value={theme} onChange={setTheme} disabled={applying} />
+
+        <SegmentedControl
+          accessibilityLabel="Where to set the wallpaper"
+          options={TARGET_OPTIONS}
+          value={target}
+          onChange={setTarget}
+          disabled={applying}
+        />
+
+        <Pressable
+          accessibilityRole="button"
+          disabled={applying}
+          onPress={apply}
+          style={({ pressed }) => [styles.button, (pressed || applying) && styles.buttonPressed]}
+        >
+          {applying ? (
+            <ActivityIndicator color={colors.textPrimary} />
+          ) : (
+            <Text style={styles.buttonText}>Set wallpaper</Text>
+          )}
+        </Pressable>
+
+        <Text
+          style={[styles.status, status?.kind === 'error' ? styles.statusError : styles.statusOk]}
+        >
+          {status?.message ?? ' '}
+        </Text>
+
+        <AutoUpdateCard
+          status={autoUpdate}
+          onToggle={toggleAutoUpdate}
+          onAllowExactAlarms={openExactAlarmSettings}
+        />
+
+        {__DEV__ && (
+          <DevTools
+            design={design}
+            theme={theme}
+            log={autoUpdate.log}
+            lastCheck={autoUpdate.lastCheck}
+            onChanged={refreshAutoUpdate}
+          />
+        )}
+      </ScrollView>
       <StatusBar style="light" />
-    </ScrollView>
+    </View>
   );
 }
 
@@ -169,12 +185,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  container: {
-    flexGrow: 1,
+  header: {
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 14,
-    paddingVertical: 48,
+    gap: 10,
+    paddingTop: 44,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.surface,
+  },
+  container: {
+    alignItems: 'center',
+    gap: 18,
+    paddingTop: 18,
+    paddingBottom: 48,
   },
   title: {
     color: colors.accent,
