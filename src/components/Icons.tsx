@@ -43,3 +43,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
 });
+
+/** A check mark: "apply". */
+export function CheckIcon({ size = 16, color = '#FFFFFF' }: IconProps) {
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: size * 0.42,
+          height: size * 0.8,
+          marginTop: -size * 0.14,
+          borderRightWidth: 2.5,
+          borderBottomWidth: 2.5,
+          borderColor: color,
+          transform: [{ rotate: '45deg' }],
+        }}
+      />
+    </View>
+  );
+}

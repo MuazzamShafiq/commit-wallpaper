@@ -84,14 +84,17 @@ export default function App() {
     };
   }, [design, theme]);
 
-  async function apply() {
+  /** Sets the wallpaper; resolves true on success. */
+  async function apply(): Promise<boolean> {
     setApplying(true);
     setStatus(null);
     try {
       await setWallpaper({ target, design, ...theme });
       setStatus({ kind: 'success', message: `Wallpaper set on your ${TARGET_NAMES[target]}` });
+      return true;
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
+      return false;
     } finally {
       setApplying(false);
       refreshAutoUpdate();
@@ -182,7 +185,7 @@ export default function App() {
         onTargetChange={setTarget}
         onSetWallpaper={apply}
         applying={applying}
-        statusMessage={status?.message ?? null}
+        errorMessage={status?.kind === 'error' ? status.message : null}
         onClose={() => setFullScreen(false)}
       />
 

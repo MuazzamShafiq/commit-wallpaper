@@ -19,10 +19,11 @@ import type {
   WallpaperDesign,
   WallpaperTarget,
 } from '../../modules/wallpaper-engine';
-import { DESIGN_OPTIONS, TARGET_OPTIONS } from '../options';
+import { DESIGN_OPTIONS } from '../options';
 import { colors } from '../theme/colors';
-import { CloseIcon } from './Icons';
+import { CheckIcon, CloseIcon } from './Icons';
 import { SegmentedControl } from './SegmentedControl';
+import { SetWallpaperDialog } from './SetWallpaperDialog';
 import { Chip, Swatch, familyOf } from './ThemeOptions';
 
 type Tab = 'background' | 'texture' | 'accent';
@@ -48,16 +49,19 @@ type Props = {
   onDesignChange: (design: WallpaperDesign) => void;
   target: WallpaperTarget;
   onTargetChange: (target: WallpaperTarget) => void;
-  onSetWallpaper: () => void;
+  /** Resolves true when the wallpaper was set. */
+  onSetWallpaper: () => Promise<boolean>;
   applying: boolean;
-  statusMessage: string | null;
+  /** Error text to show when setting fails. */
+  errorMessage: string | null;
   onClose: () => void;
 };
 
 /**
  * The wallpaper at full screen, pixel for pixel (the render is the screen's exact size), with the
- * system bars drawn over it like a real lock screen. Tap to hide or show the controls; swipe down,
- * press back or tap ✕ to close.
+ * system bars drawn over it like a real lock screen. One slim top row (✕, Year | Months, ✓) and the
+ * look switcher at the bottom; ✓ opens a dialog that asks where to set it. Tap the wallpaper to hide
+ * the controls; swipe down, press back or tap ✕ to close.
  */
 export function FullScreenPreview({
   visible,
@@ -72,10 +76,11 @@ export function FullScreenPreview({
   onTargetChange,
   onSetWallpaper,
   applying,
-  statusMessage,
+  errorMessage,
   onClose,
 }: Props) {
   const [controlsVisible, setControlsVisible] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('texture');
   const screen = Dimensions.get('screen');
   const family = familyOf(catalog, theme);
@@ -95,13 +100,22 @@ export function FullScreenPreview({
     [onClose],
   );
 
+  // Back closes the dialog first, then the preview (unless a set is in progress).
+  function handleBack() {
+    if (dialogOpen) {
+      if (!applying) setDialogOpen(false);
+    } else {
+      onClose();
+    }
+  }
+
   return (
     <Modal
       visible={visible}
       animationType="fade"
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={onClose}
+      onRequestClose={handleBack}
     >
       <View style={styles.root} {...gestures.panHandlers}>
         {preview && (
@@ -116,9 +130,7 @@ export function FullScreenPreview({
 
       {controlsVisible && (
         <>
-          {/* Top row: close, then where-to-set + Set wallpaper as one unit (centered), then a slot for
-              the rendering spinner that keeps the group centered. All of it sits in the empty area kept
-              for the lock-screen clock. */}
+          {/* One slim row in the empty area kept for the lock-screen clock: ✕, design, ✓. */}
           <View style={styles.topRow} pointerEvents="box-none">
             <Pressable
               accessibilityRole="button"
@@ -129,38 +141,6 @@ export function FullScreenPreview({
             >
               <CloseIcon />
             </Pressable>
-            <View style={styles.applyColumn} pointerEvents="box-none">
-              <View style={styles.applyGroup}>
-                <SegmentedControl
-                  compact
-                  accessibilityLabel="Where to set the wallpaper"
-                  options={TARGET_OPTIONS}
-                  value={target}
-                  onChange={onTargetChange}
-                  disabled={applying}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={applying}
-                  onPress={onSetWallpaper}
-                  style={({ pressed }) => [
-                    styles.setButton,
-                    (pressed || applying) && styles.pressed,
-                  ]}
-                >
-                  {applying ? (
-                    <ActivityIndicator color={colors.textPrimary} size="small" />
-                  ) : (
-                    <Text style={styles.setButtonText}>Set wallpaper</Text>
-                  )}
-                </Pressable>
-              </View>
-            </View>
-            <View style={styles.sideSlot}>
-              {rendering && <ActivityIndicator color={colors.textPrimary} />}
-            </View>
-          </View>
-          <View style={styles.designToggle} pointerEvents="box-none">
             <SegmentedControl
               compact
               accessibilityLabel="Design"
@@ -169,12 +149,17 @@ export function FullScreenPreview({
               onChange={onDesignChange}
               disabled={applying}
             />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Set wallpaper"
+              onPress={() => setDialogOpen(true)}
+              style={[styles.roundButton, styles.applyButton]}
+              hitSlop={12}
+            >
+              <CheckIcon />
+            </Pressable>
           </View>
-          {statusMessage && (
-            <View style={styles.toast} pointerEvents="none">
-              <Text style={styles.status}>{statusMessage}</Text>
-            </View>
-          )}
+          {rendering && <ActivityIndicator style={styles.spinner} color={colors.textPrimary} />}
 
           <View style={styles.panel}>
             <View style={styles.tabs} accessibilityRole="tablist">
@@ -236,6 +221,16 @@ export function FullScreenPreview({
           </View>
         </>
       )}
+
+      {dialogOpen && (
+        <SetWallpaperDialog
+          target={target}
+          onTargetChange={onTargetChange}
+          onConfirm={onSetWallpaper}
+          errorMessage={errorMessage}
+          onDismiss={() => setDialogOpen(false)}
+        />
+      )}
     </Modal>
   );
 }
@@ -251,38 +246,8 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  applyColumn: {
-    flex: 1,
+    justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  // Target picker with the Set button attached below it, same width.
-  applyGroup: {
-    alignItems: 'stretch',
-    gap: 6,
-  },
-  // Same width as the close button, so the apply group stays centered on the screen.
-  sideSlot: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // Below the apply group; ends at ~22% of the height, above the grid (~28%).
-  designToggle: {
-    position: 'absolute',
-    top: 144,
-    alignSelf: 'center',
-  },
-  toast: {
-    position: 'absolute',
-    top: 192,
-    alignSelf: 'center',
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
   },
   roundButton: {
     width: 40,
@@ -291,6 +256,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  applyButton: {
+    backgroundColor: colors.accent,
+  },
+  spinner: {
+    position: 'absolute',
+    top: 100,
+    alignSelf: 'center',
   },
   // Short enough to sit below the footer, which ends at ~76% of the screen height.
   panel: {
@@ -329,25 +302,5 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: 'center',
     paddingVertical: 2,
-  },
-  status: {
-    color: colors.success,
-    fontSize: 13,
-    textAlign: 'center',
-  },
-  setButton: {
-    backgroundColor: colors.accent,
-    borderRadius: 10,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  setButtonText: {
-    color: colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '700',
   },
 });
