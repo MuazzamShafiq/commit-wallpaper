@@ -7,17 +7,23 @@ enum class DotState { PAST, TODAY, FUTURE }
 
 data class Dot(val cx: Float, val cy: Float, val radius: Float, val state: DotState)
 
+/** Left-aligned text, vertically centered on [centerY] (month names in the Months design). */
+data class TextLabel(val text: String, val x: Float, val centerY: Float)
+
 data class WallpaperLayout(
   val width: Int,
   val height: Int,
+  /** One dot per day of the year, in day order. */
   val dots: List<Dot>,
   /** Vertical center of the footer line. */
   val footerCenterY: Float,
   val textSize: Float,
+  val labels: List<TextLabel> = emptyList(),
+  val labelTextSize: Float = 0f,
 )
 
 /**
- * Started from the reference wallpaper (References/image.png, 15 columns), then shaped by
+ * Started from the reference wallpaper (References/image1.png, 15 columns), then shaped by
  * testing on a real lock screen:
  * - 17 columns at ~78% of the width: big dots, but a grid short enough (22 rows) to leave
  *   room for the footer below it.
