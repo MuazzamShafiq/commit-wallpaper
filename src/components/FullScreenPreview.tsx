@@ -12,9 +12,17 @@ import {
   View,
 } from 'react-native';
 
-import type { RenderedImage, ThemeCatalog, ThemeChoice } from '../../modules/wallpaper-engine';
+import type {
+  RenderedImage,
+  ThemeCatalog,
+  ThemeChoice,
+  WallpaperDesign,
+  WallpaperTarget,
+} from '../../modules/wallpaper-engine';
+import { DESIGN_OPTIONS, TARGET_OPTIONS } from '../options';
 import { colors } from '../theme/colors';
 import { CloseIcon } from './Icons';
+import { SegmentedControl } from './SegmentedControl';
 import { Chip, Swatch, familyOf } from './ThemeOptions';
 
 type Tab = 'background' | 'texture' | 'accent';
@@ -36,6 +44,10 @@ type Props = {
   catalog: ThemeCatalog;
   theme: ThemeChoice;
   onThemeChange: (theme: ThemeChoice) => void;
+  design: WallpaperDesign;
+  onDesignChange: (design: WallpaperDesign) => void;
+  target: WallpaperTarget;
+  onTargetChange: (target: WallpaperTarget) => void;
   onSetWallpaper: () => void;
   applying: boolean;
   statusMessage: string | null;
@@ -54,6 +66,10 @@ export function FullScreenPreview({
   catalog,
   theme,
   onThemeChange,
+  design,
+  onDesignChange,
+  target,
+  onTargetChange,
   onSetWallpaper,
   applying,
   statusMessage,
@@ -126,6 +142,25 @@ export function FullScreenPreview({
                 <CloseIcon />
               </Pressable>
             </View>
+          </View>
+          {/* The top of the wallpaper is left empty for the lock-screen clock, so these cover nothing of the design. */}
+          <View style={styles.topPickers} pointerEvents="box-none">
+            <SegmentedControl
+              compact
+              accessibilityLabel="Design"
+              options={DESIGN_OPTIONS}
+              value={design}
+              onChange={onDesignChange}
+              disabled={applying}
+            />
+            <SegmentedControl
+              compact
+              accessibilityLabel="Where to set the wallpaper"
+              options={TARGET_OPTIONS}
+              value={target}
+              onChange={onTargetChange}
+              disabled={applying}
+            />
           </View>
           {statusMessage && (
             <View style={styles.toast} pointerEvents="none">
@@ -216,9 +251,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  toast: {
+  // Ends at ~22% of the screen height, above the first row of the grid (~28%).
+  topPickers: {
     position: 'absolute',
     top: 100,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    gap: 8,
+  },
+  toast: {
+    position: 'absolute',
+    top: 196,
     alignSelf: 'center',
     backgroundColor: 'rgba(0,0,0,0.7)',
     borderRadius: 12,

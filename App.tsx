@@ -29,27 +29,11 @@ import {
 import { AutoUpdateCard } from './src/components/AutoUpdateCard';
 import { DevTools } from './src/components/DevTools';
 import { FullScreenPreview } from './src/components/FullScreenPreview';
-import { type SegmentOption, SegmentedControl } from './src/components/SegmentedControl';
+import { SegmentedControl } from './src/components/SegmentedControl';
 import { ThemePicker } from './src/components/ThemePicker';
 import { WallpaperPreview } from './src/components/WallpaperPreview';
+import { DESIGN_OPTIONS, TARGET_NAMES, TARGET_OPTIONS } from './src/options';
 import { colors } from './src/theme/colors';
-
-const DESIGN_OPTIONS: SegmentOption<WallpaperDesign>[] = [
-  { value: 'year', label: 'Year' },
-  { value: 'months', label: 'Months' },
-];
-
-const TARGET_OPTIONS: SegmentOption<WallpaperTarget>[] = [
-  { value: 'lock', label: 'Lock screen' },
-  { value: 'home', label: 'Home screen' },
-  { value: 'both', label: 'Both' },
-];
-
-const TARGET_NAMES: Record<WallpaperTarget, string> = {
-  lock: 'lock screen',
-  home: 'home screen',
-  both: 'lock and home screens',
-};
 
 type Status = { kind: 'success' | 'error'; message: string } | null;
 
@@ -192,6 +176,10 @@ export default function App() {
         catalog={catalog}
         theme={theme}
         onThemeChange={setTheme}
+        design={design}
+        onDesignChange={setDesign}
+        target={target}
+        onTargetChange={setTarget}
         onSetWallpaper={apply}
         applying={applying}
         statusMessage={status?.message ?? null}

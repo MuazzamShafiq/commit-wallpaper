@@ -10,6 +10,8 @@ type Props<T extends string> = {
   onChange: (value: T) => void;
   disabled?: boolean;
   accessibilityLabel?: string;
+  /** Smaller, translucent version for use over the full-screen preview. */
+  compact?: boolean;
 };
 
 /** A row of mutually exclusive options (radio group), used for the design and target pickers. */
@@ -19,10 +21,11 @@ export function SegmentedControl<T extends string>({
   onChange,
   disabled,
   accessibilityLabel,
+  compact,
 }: Props<T>) {
   return (
     <View
-      style={styles.container}
+      style={[styles.container, compact && styles.containerCompact]}
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
     >
@@ -35,9 +38,17 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected, disabled }}
             disabled={disabled}
             onPress={() => onChange(option.value)}
-            style={[styles.option, selected && styles.selected]}
+            style={[styles.option, compact && styles.optionCompact, selected && styles.selected]}
           >
-            <Text style={[styles.label, selected && styles.selectedLabel]}>{option.label}</Text>
+            <Text
+              style={[
+                styles.label,
+                compact && styles.labelCompact,
+                selected && styles.selectedLabel,
+              ]}
+            >
+              {option.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -46,6 +57,20 @@ export function SegmentedControl<T extends string>({
 }
 
 const styles = StyleSheet.create({
+  containerCompact: {
+    backgroundColor: 'rgba(12,12,12,0.86)',
+    borderRadius: 10,
+    padding: 3,
+    gap: 3,
+  },
+  optionCompact: {
+    paddingVertical: 7,
+    paddingHorizontal: 11,
+    borderRadius: 8,
+  },
+  labelCompact: {
+    fontSize: 13,
+  },
   container: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
