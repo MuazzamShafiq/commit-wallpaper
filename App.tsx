@@ -1,22 +1,29 @@
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
   useWindowDimensions,
 } from 'react-native';
 
 import {
+  type AutoUpdateStatus,
   type RenderedImage,
   type WallpaperDesign,
   type WallpaperTarget,
+  ensureUpToDate,
+  getAutoUpdateStatus,
   getSettings,
+  openExactAlarmSettings,
   renderPreview,
+  setAutoUpdate,
   setWallpaper,
 } from './modules/wallpaper-engine';
+import { AutoUpdateCard } from './src/components/AutoUpdateCard';
 import { DevTools } from './src/components/DevTools';
 import { type SegmentOption, SegmentedControl } from './src/components/SegmentedControl';
 import { WallpaperPreview } from './src/components/WallpaperPreview';
@@ -50,6 +57,21 @@ export default function App() {
   const [target, setTarget] = useState<WallpaperTarget>(saved.target);
   const [applying, setApplying] = useState(false);
   const [status, setStatus] = useState<Status>(null);
+  const [autoUpdate, setAutoUpdateStatus] = useState<AutoUpdateStatus>(getAutoUpdateStatus);
+
+  const refreshAutoUpdate = useCallback(() => setAutoUpdateStatus(getAutoUpdateStatus()), []);
+
+  // On open: catch up a stale wallpaper and re-arm the midnight alarm (e.g. after a force stop).
+  // Refresh the status when returning to the app, e.g. from the "Alarms & reminders" setting.
+  useEffect(() => {
+    ensureUpToDate()
+      .catch(() => undefined)
+      .finally(refreshAutoUpdate);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshAutoUpdate();
+    });
+    return () => subscription.remove();
+  }, [refreshAutoUpdate]);
 
   // Re-render the preview whenever the design changes; ignore results from an older choice.
   useEffect(() => {
@@ -73,14 +95,19 @@ export default function App() {
       setStatus({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
     } finally {
       setApplying(false);
+      refreshAutoUpdate();
     }
   }
 
+  async function toggleAutoUpdate(enabled: boolean) {
+    setAutoUpdateStatus(await setAutoUpdate(enabled));
+  }
+
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Text style={styles.title}>Commit</Text>
 
-      <WallpaperPreview preview={preview} error={previewError} height={window.height * 0.46} />
+      <WallpaperPreview preview={preview} error={previewError} height={window.height * 0.42} />
 
       <SegmentedControl
         accessibilityLabel="Design"
@@ -117,20 +144,37 @@ export default function App() {
         {status?.message ?? ' '}
       </Text>
 
-      {__DEV__ && <DevTools design={design} />}
+      <AutoUpdateCard
+        status={autoUpdate}
+        onToggle={toggleAutoUpdate}
+        onAllowExactAlarms={openExactAlarmSettings}
+      />
+
+      {__DEV__ && (
+        <DevTools
+          design={design}
+          log={autoUpdate.log}
+          lastCheck={autoUpdate.lastCheck}
+          onChanged={refreshAutoUpdate}
+        />
+      )}
 
       <StatusBar style="light" />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  container: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 14,
+    paddingVertical: 48,
   },
   title: {
     color: colors.accent,
