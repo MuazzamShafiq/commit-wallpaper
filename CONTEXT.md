@@ -252,3 +252,14 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Tags + GitHub Releases** for each milestone, with a changelog and the APK attached.
 - **README** with screenshots, features, tech stack and build steps. This is the profile's shop window.
 - Claude explains each new git/GitHub concept when it first comes up.
+
+## 13. Dev environment notes
+
+- **Test device:** Samsung Galaxy S20 FE (SM-G780F), Android 13, `arm64-v8a`, 1080×2400. Connected over USB debugging.
+- **JDK:** Android Studio's bundled JBR 21 at `F:\Studies\Androi Studio\jbr`. The system Java is 23, which is too new for the Gradle build.
+- **Memory (16 GB RAM):** the first full build plus the emulator ran out of memory. Build for one ABI only and test on the phone:
+  ```bash
+  cd android && ./gradlew app:installDebug -PreactNativeArchitectures=arm64-v8a
+  adb reverse tcp:8081 tcp:8081 && npx expo start --dev-client
+  ```
+- **Percent rule:** the percentage is floored (Nov 28 = day 332 → 90%), so 100% only shows on Dec 31.
