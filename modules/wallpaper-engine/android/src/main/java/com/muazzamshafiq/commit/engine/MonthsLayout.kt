@@ -5,7 +5,7 @@ import kotlin.math.min
 /**
  * The Months design (References/image2.png): twelve mini calendars in a 3 × 4 grid. Each month is
  * a 7-column week grid with days under their weekday. Proportions measured from the reference;
- * the safe area is shared with the Dots design so both clear the clock, charging info and
+ * the safe area is shared with the Year design so both clear the clock, charging info and
  * fingerprint sensor.
  */
 data class MonthsLayoutSpec(
@@ -14,7 +14,7 @@ data class MonthsLayoutSpec(
   val monthGapPitches: Float = 2f,
   /** Distance from the first to the last dot column across all months, as a share of the width. */
   val gridSpanFraction: Float = 0.70f,
-  /** Dot diameter as a share of the dot spacing (smaller and airier than the Dots design). */
+  /** Dot diameter as a share of the dot spacing (smaller and airier than the Year design). */
   val dotFill: Float = 0.54f,
   val todayScale: Float = 1.15f,
   /** Month name: its center sits this many dot spacings above the month's first week row. */

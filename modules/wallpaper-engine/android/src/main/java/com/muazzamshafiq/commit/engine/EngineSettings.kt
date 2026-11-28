@@ -14,6 +14,19 @@ class EngineSettings(context: Context) {
     get() = WallpaperDesign.fromId(prefs.getString(KEY_DESIGN, null))
     set(value) = prefs.edit().putString(KEY_DESIGN, value.id).apply()
 
+  /** Background, texture and accent the wallpaper was last set with. */
+  var theme: Theme
+    get() = Theme.fromIds(
+      prefs.getString(KEY_BACKGROUND, null),
+      prefs.getString(KEY_TEXTURE, null),
+      prefs.getString(KEY_ACCENT, null),
+    )
+    set(value) = prefs.edit()
+      .putString(KEY_BACKGROUND, value.background.id)
+      .putString(KEY_TEXTURE, value.texture.id)
+      .putString(KEY_ACCENT, value.accent.id)
+      .apply()
+
   /** ISO date (yyyy-MM-dd) of the last successful update, or null if never applied. */
   var lastAppliedDate: String?
     get() = prefs.getString(KEY_LAST_APPLIED, null)
@@ -43,6 +56,9 @@ class EngineSettings(context: Context) {
     const val PREFS_NAME = "commit_engine"
     const val KEY_TARGET = "target"
     const val KEY_DESIGN = "design"
+    const val KEY_BACKGROUND = "background"
+    const val KEY_TEXTURE = "texture"
+    const val KEY_ACCENT = "accent"
     const val KEY_LAST_APPLIED = "last_applied_date"
     const val KEY_AUTO_UPDATE = "auto_update"
     const val KEY_NEXT_UPDATE = "next_update_at"

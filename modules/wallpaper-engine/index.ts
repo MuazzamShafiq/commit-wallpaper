@@ -9,6 +9,16 @@ export type RenderOptions = {
   day?: number;
   /** Which design to render. Defaults to the saved design. */
   design?: WallpaperDesign;
+} & Partial<ThemeChoice>;
+
+/** A theme: background, texture and accent ids (see getThemeCatalog). Each defaults to the saved value. */
+export type ThemeChoice = { background: string; texture: string; accent: string };
+
+export type ThemeCatalog = {
+  backgrounds: { id: string; label: string; family: 'dark' | 'light'; color: string }[];
+  textures: { id: string; label: string }[];
+  /** Each accent has a shade for dark backgrounds and one for light backgrounds. */
+  accents: { id: string; label: string; onDark: string; onLight: string }[];
 };
 
 export type RenderedImage = ScreenSize & { uri: string };
@@ -17,10 +27,10 @@ export type RenderedYear = ScreenSize & { directory: string; count: number };
 
 export type WallpaperTarget = 'lock' | 'home' | 'both';
 
-/** 'dots': one grid for the whole year. 'months': twelve mini month calendars. */
-export type WallpaperDesign = 'dots' | 'months';
+/** 'year': the whole year in one grid. 'months': twelve mini month calendars. */
+export type WallpaperDesign = 'year' | 'months';
 
-export type EngineSettings = {
+export type EngineSettings = ThemeChoice & {
   target: WallpaperTarget;
   design: WallpaperDesign;
   /** Daily midnight updates (on by default; they start after the first Set wallpaper). */
@@ -55,12 +65,20 @@ export type AutoUpdateStatus = {
 /** Result of a daily-update run: 'updated', 'up-to-date', 'disabled', 'never-set' or 'failed: …'. */
 export type UpdateResult = string;
 
+export type SetWallpaperOptions = ThemeChoice & {
+  target: WallpaperTarget;
+  design: WallpaperDesign;
+};
+
 type WallpaperEngineNativeModule = {
   getScreenSize(): ScreenSize;
   getSettings(): EngineSettings;
-  setWallpaper(target: WallpaperTarget, design: WallpaperDesign): Promise<AppliedWallpaper>;
+  getThemeCatalog(): ThemeCatalog;
+  getSystemBarInsets(): { top: number; bottom: number };
+  renderTextureSamples(backgroundId: string): Promise<Record<string, string>>;
+  setWallpaper(options: SetWallpaperOptions): Promise<AppliedWallpaper>;
   renderPreview(options: RenderOptions): Promise<RenderedImage>;
-  renderYear(year: number, design: WallpaperDesign): Promise<RenderedYear>;
+  renderYear(year: number, options: RenderOptions): Promise<RenderedYear>;
   getAutoUpdateStatus(): AutoUpdateStatus;
   setAutoUpdate(enabled: boolean): Promise<AutoUpdateStatus>;
   openExactAlarmSettings(): void;
@@ -76,17 +94,29 @@ export function getScreenSize(): ScreenSize {
   return WallpaperEngine.getScreenSize();
 }
 
-/** Saved target, design and last update date (stored natively for the background job). */
+/** Saved target, design, theme and last update date (stored natively for the background job). */
 export function getSettings(): EngineSettings {
   return WallpaperEngine.getSettings();
 }
 
-/** Renders today's wallpaper in `design` and applies it to the lock screen, home screen or both. */
-export function setWallpaper(
-  target: WallpaperTarget,
-  design: WallpaperDesign,
-): Promise<AppliedWallpaper> {
-  return WallpaperEngine.setWallpaper(target, design);
+/** Renders today's wallpaper with the chosen design and theme and applies it to the lock screen, home screen or both. */
+export function setWallpaper(options: SetWallpaperOptions): Promise<AppliedWallpaper> {
+  return WallpaperEngine.setWallpaper(options);
+}
+
+/** Status bar and navigation bar heights in dp (0 until the window is attached). */
+export function getSystemBarInsets(): { top: number; bottom: number } {
+  return WallpaperEngine.getSystemBarInsets();
+}
+
+/** File URIs of small sample tiles of every texture on a background, keyed by texture id. */
+export function renderTextureSamples(backgroundId: string): Promise<Record<string, string>> {
+  return WallpaperEngine.renderTextureSamples(backgroundId);
+}
+
+/** Every background, texture and accent, with the colors the renderer uses. */
+export function getThemeCatalog(): ThemeCatalog {
+  return WallpaperEngine.getThemeCatalog();
 }
 
 /** Renders the wallpaper at screen resolution to a PNG in the app cache. */
@@ -95,8 +125,8 @@ export function renderPreview(options: RenderOptions = {}): Promise<RenderedImag
 }
 
 /** Dev tool: renders every day of `year` to the app cache, for scripts/pull-renders.mjs. */
-export function renderYear(year: number, design: WallpaperDesign): Promise<RenderedYear> {
-  return WallpaperEngine.renderYear(year, design);
+export function renderYear(year: number, options: RenderOptions = {}): Promise<RenderedYear> {
+  return WallpaperEngine.renderYear(year, options);
 }
 
 /** Daily-update state: on/off, next run, exact-alarm permission and the recent log. */

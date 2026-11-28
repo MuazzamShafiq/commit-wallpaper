@@ -23,6 +23,40 @@ function describeNextUpdate(status: AutoUpdateStatus): string {
   return `Next update: ${day}, ${time}`;
 }
 
+const REASONS: Record<string, string> = {
+  alarm: 'midnight update',
+  manual: 'set from the app',
+  boot: 'after a restart',
+  'app-updated': 'after an app update',
+  'time-changed': 'after a time change',
+  'locale-changed': 'after a region change',
+  'permission-changed': 'after a permission change',
+  'catch-up': 'catch-up check',
+  'app-open': 'when the app opened',
+};
+
+/**
+ * The most recent time the wallpaper actually changed, from the update log
+ * ("2026-11-29 00:00:05 · alarm · updated"), e.g. "Last updated: Sun 29 Nov, 00:00 (midnight update)".
+ */
+function describeLastUpdate(log: string[]): string | null {
+  const entry = log.find((line) => {
+    const result = line.split(' · ')[2] ?? '';
+    return result === 'updated' || result.startsWith('set from app');
+  });
+  if (!entry) return null;
+  const [stamp, reason] = entry.split(' · ');
+  const at = new Date(stamp.replace(' ', 'T'));
+  if (Number.isNaN(at.getTime())) return null;
+  const day = at.toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  const time = at.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return `Last updated: ${day}, ${time} (${REASONS[reason] ?? reason})`;
+}
+
 /** The daily midnight update: on/off, when it runs next, and the exact-alarm permission. */
 export function AutoUpdateCard({ status, onToggle, onAllowExactAlarms }: Props) {
   const needsExactAlarms = status.enabled && status.active && !status.exactAlarmsAllowed;
@@ -40,6 +74,9 @@ export function AutoUpdateCard({ status, onToggle, onAllowExactAlarms }: Props) 
         />
       </View>
       <Text style={styles.detail}>{describeNextUpdate(status)}</Text>
+      {describeLastUpdate(status.log) && (
+        <Text style={styles.detail}>{describeLastUpdate(status.log)}</Text>
+      )}
       {needsExactAlarms && (
         <Pressable accessibilityRole="button" onPress={onAllowExactAlarms}>
           <Text style={styles.warning}>

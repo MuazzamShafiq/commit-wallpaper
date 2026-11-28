@@ -32,10 +32,16 @@ class CalendarAndDesignTest {
   }
 
   @Test
-  fun `design ids round-trip and fall back to dots`() {
+  fun `design ids round-trip and fall back to year`() {
     assertEquals(WallpaperDesign.MONTHS, WallpaperDesign.fromId("months"))
-    assertEquals(WallpaperDesign.DOTS, WallpaperDesign.fromId("dots"))
-    assertEquals(WallpaperDesign.DOTS, WallpaperDesign.fromId(null))
-    assertEquals(WallpaperDesign.DOTS, WallpaperDesign.fromId("unknown"))
+    assertEquals(WallpaperDesign.YEAR, WallpaperDesign.fromId("year"))
+    assertEquals(WallpaperDesign.YEAR, WallpaperDesign.fromId(null))
+    assertEquals(WallpaperDesign.YEAR, WallpaperDesign.fromId("unknown"))
+  }
+
+  @Test
+  fun `the pre-rename id "dots" still reads as the Year design`() {
+    // Phones that saved the design before it was renamed keep their wallpaper.
+    assertEquals(WallpaperDesign.YEAR, WallpaperDesign.fromId("dots"))
   }
 }
