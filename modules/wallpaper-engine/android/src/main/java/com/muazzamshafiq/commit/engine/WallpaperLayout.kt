@@ -19,24 +19,25 @@ data class WallpaperLayout(
 /**
  * Started from the reference wallpaper (References/image.png, 15 columns), then shaped by
  * testing on a real lock screen:
- * - 17 columns at ~85% of the width: big dots, but a grid short enough (22 rows) to leave
+ * - 17 columns at ~78% of the width: big dots, but a grid short enough (22 rows) to leave
  *   room for the footer below it.
- * - Everything is drawn inside a safe band, between the lock-screen clock at the top and the
- *   in-display fingerprint sensor at the bottom (S20 FE: sensor touch area at 87.5–97.3%).
+ * - The grid starts just below the lock-screen clock, and everything ends well above the
+ *   lock screen's charging info and the in-display fingerprint sensor (S20 FE: charging text
+ *   around 80%, sensor touch area at 87.5–97.3%).
  * Sizes are relative to the screen so the design keeps its look on any phone.
  */
 data class LayoutSpec(
   val columns: Int = 17,
-  /** Distance from the first to the last column's center, as a share of the width. */
-  val gridSpanFraction: Float = 0.825f,
+  /** Distance from the first to the last column's center, as a share of the width (0.825 × 0.9). */
+  val gridSpanFraction: Float = 0.7425f,
   /** Dot diameter as a share of the dot spacing. */
   val dotFill: Float = 0.71f,
   /** Today's dot is drawn slightly larger. */
   val todayScale: Float = 1.15f,
-  /** Top of the safe band, below the lock-screen clock and date (share of the height). */
-  val safeTopFraction: Float = 0.233f,
-  /** Bottom of the safe band, above in-display fingerprint sensors (share of the height). */
-  val safeBottomFraction: Float = 0.86f,
+  /** Where the grid starts, just below the lock-screen clock and date (share of the height). */
+  val safeTopFraction: Float = 0.2765f,
+  /** Nothing is drawn below this line; on short screens the dots shrink to fit (share of the height). */
+  val safeBottomFraction: Float = 0.78f,
   /** Gap between the last row's center and the footer's center, in dot spacings. */
   val footerGapPitches: Float = 1.5f,
   val textSizeFraction: Float = 0.037f,
@@ -65,9 +66,8 @@ object LayoutCalculator {
     val pitchFromHeight = (bandHeight - textSize / 2f) / pitchesInBlock
     val pitch = min(pitchFromWidth, pitchFromHeight)
 
-    // Center the block vertically inside the safe band.
-    val blockHeight = pitch * pitchesInBlock + textSize / 2f
-    val blockTop = bandTop + (bandHeight - blockHeight) / 2f
+    // Anchor the block to the top of the safe band, so the first row never moves.
+    val blockTop = bandTop
 
     val radius = pitch * spec.dotFill / 2f
     val firstX = width / 2f - pitch * (spec.columns - 1) / 2f

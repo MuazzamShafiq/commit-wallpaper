@@ -39,12 +39,12 @@ class LayoutCalculatorTest {
   }
 
   @Test
-  fun `grid spans about 85 percent of a 1080x2400 screen`() {
+  fun `grid spans about 78 percent of a 1080x2400 screen`() {
     val layout = LayoutCalculator.compute(1080, 2400, jan15)
     val left = layout.dots.minOf { it.cx - it.radius }
     val right = layout.dots.maxOf { it.cx + it.radius }
     val widthShare = (right - left) / 1080f
-    assertTrue("grid covers $widthShare of the width", widthShare in 0.82f..0.90f)
+    assertTrue("grid covers $widthShare of the width", widthShare in 0.75f..0.80f)
   }
 
   @Test
@@ -64,25 +64,30 @@ class LayoutCalculatorTest {
   }
 
   @Test
-  fun `everything stays between the lock-screen clock and the fingerprint sensor`() {
+  fun `everything stays between the lock-screen clock and the charging info`() {
     for ((w, h) in screens) {
       val layout = LayoutCalculator.compute(w, h, jan15)
       val top = layout.dots.minOf { it.cy - it.radius }
       val bottom = layout.footerCenterY + layout.textSize / 2
-      assertTrue("$w x $h: starts above the safe band ($top)", top >= h * 0.233f - 0.5f)
-      // S20 FE sensor touch area starts at 87.5% of the height; the safe band ends at 86%.
-      assertTrue("$w x $h: runs into the sensor area ($bottom)", bottom <= h * 0.86f + 0.5f)
+      assertTrue("$w x $h: starts above the safe band ($top)", top >= h * 0.2765f - 0.5f)
+      // S20 FE: charging text around 80%, fingerprint sensor from 87.5%.
+      assertTrue("$w x $h: runs into the charging info ($bottom)", bottom <= h * 0.78f + 0.5f)
       assertTrue(layout.dots.all { it.cx - it.radius > 0 && it.cx + it.radius < w })
     }
   }
 
   @Test
-  fun `block is vertically centered in the safe band`() {
+  fun `first row starts at the same height as before on 1080x2400`() {
+    // The user approved this starting height on the lock screen; shrinking the dots must not move it.
     val layout = LayoutCalculator.compute(1080, 2400, jan15)
-    val top = layout.dots.minOf { it.cy - it.radius }
-    val bottom = layout.footerCenterY + layout.textSize / 2
-    val bandTop = 2400 * 0.233f
-    val bandBottom = 2400 * 0.86f
-    assertEquals(top - bandTop, bandBottom - bottom, 1f)
+    val firstRowTop = layout.dots.minOf { it.cy - it.radius }
+    assertEquals(2400 * 0.2765f, firstRowTop, 4f)
+  }
+
+  @Test
+  fun `footer ends near 76 percent on 1080x2400`() {
+    val layout = LayoutCalculator.compute(1080, 2400, jan15)
+    val footerBottom = layout.footerCenterY + layout.textSize / 2
+    assertTrue("footer ends at ${footerBottom / 2400}", footerBottom / 2400 in 0.75f..0.77f)
   }
 }
