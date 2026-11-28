@@ -207,9 +207,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.surface,
   },
+  // 24 dp between the main blocks (design, theme, target, action) on the 4/8 dp grid.
   container: {
     alignItems: 'center',
-    gap: 18,
+    gap: 24,
     paddingTop: 18,
     // Room to scroll past the navigation bar; proper safe-area insets come in v0.7.0.
     paddingBottom: 120,
