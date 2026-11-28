@@ -118,6 +118,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Store title `Commit: Days Left Wallpaper`, package ID `com.muazzamshafiq.commit`.** |
 | 2026-11-28 | **No GitHub project board.** The user found it not useful enough; issues, milestones and PRs are enough. |
 | 2026-11-28 | **The footer handles the last days:** "1 day left" (singular) on Dec 30, "Last day · 100% complete" on Dec 31. |
+| 2026-11-28 | **Design change after seeing it on the lock screen:** past days in **soft white** `#E6E6E6` (pure white is harsh on AMOLED at night), only today in red; grid **enlarged 1.45×** (option C of 4 mockups shown on the phone). |
 
 ## 7. Open questions
 
@@ -270,7 +271,9 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Measured from the reference:** 15 columns; dot spacing = 0.569 × width / 14; dot diameter = 0.71 × spacing;
   today's dot 1.15× larger and brighter; grid centered at 55.2% of the height; footer 1.7 spacings below the last row;
   text size 0.037 × width.
-- **Colors:** past `#C8423A`, today `#FF4D42`, future `#242424`, muted text `#7A7A7A`, background `#000000`.
+- **Enlarged 1.45× (design change, #15):** dot spacing = 0.825 × width / 14, height cap 62% of the screen. On 1080×2400 the
+  grid spans about 84% of the width, starts at 23% of the height, and the footer ends at about 91%.
+- **Colors:** past `#E6E6E6` (soft white; was `#C8423A` red in the original reference), today `#FF4D42`, future `#242424`, muted text `#7A7A7A`, background `#000000`.
 - **Layout math is pure Kotlin** (no Android imports), so it's unit-tested on the JVM and in CI.
 - **QA:** all of 2026 (365 days) and 2028 (366 days) rendered on the S20 FE and checked against the reference.
 - **Speed:** about 0.5 s per 1080×2400 PNG on the S20 FE, which is fine for one render a day.
