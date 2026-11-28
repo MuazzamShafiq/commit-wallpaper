@@ -25,10 +25,9 @@ import { CloseIcon } from './Icons';
 import { SegmentedControl } from './SegmentedControl';
 import { Chip, Swatch, familyOf } from './ThemeOptions';
 
-type Tab = 'design' | 'background' | 'texture' | 'accent';
+type Tab = 'background' | 'texture' | 'accent';
 
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'design', label: 'Design' },
   { value: 'background', label: 'Background' },
   { value: 'texture', label: 'Texture' },
   { value: 'accent', label: 'Color' },
@@ -128,7 +127,17 @@ export function FullScreenPreview({
             >
               <CloseIcon />
             </Pressable>
-            {rendering ? <ActivityIndicator color={colors.textPrimary} /> : <View />}
+            <View style={styles.topRight}>
+              {rendering && <ActivityIndicator color={colors.textPrimary} />}
+              <SegmentedControl
+                compact
+                accessibilityLabel="Design"
+                options={DESIGN_OPTIONS}
+                value={design}
+                onChange={onDesignChange}
+                disabled={applying}
+              />
+            </View>
           </View>
           <View style={styles.applyGroup}>
             <SegmentedControl
@@ -181,16 +190,6 @@ export function FullScreenPreview({
               contentContainerStyle={styles.options}
               accessibilityRole="radiogroup"
             >
-              {tab === 'design' &&
-                DESIGN_OPTIONS.map((d) => (
-                  <Chip
-                    key={d.value}
-                    label={d.label}
-                    selected={d.value === design}
-                    disabled={applying}
-                    onPress={() => onDesignChange(d.value)}
-                  />
-                ))}
               {tab === 'background' &&
                 catalog.backgrounds.map((b) => (
                   <Swatch
@@ -248,6 +247,11 @@ const styles = StyleSheet.create({
   },
   // Target picker with the Set button attached below it, same width. Ends at ~20% of the height,
   // above the grid (~28%).
+  topRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   applyGroup: {
     position: 'absolute',
     top: 100,
@@ -299,7 +303,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '500',
   },
   tabTextSelected: {

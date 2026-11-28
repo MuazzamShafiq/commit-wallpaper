@@ -399,10 +399,11 @@ Chosen to keep a full development history, show good practice on the user's prof
   and navigation bars, like a real lock screen.
 - **Layout rule:** nothing may cover the design. The bottom switcher (tabs + one row of options) stays **below the
   footer** (~76% of the height); the first version stacked the Set button in the bottom panel and covered the footer.
-- **Top = where and apply:** the Lock screen | Home screen | Both picker with the Set wallpaper button attached below
-  it (same width) form one unit, at the user's request; ✕ sits in the top-left corner. They're in the empty top area
-  kept for the lock-screen clock and end at ~23% of the height, above the grid (~28%).
-- **Bottom = how it looks:** Design (Year / Months), Background, Texture and Color tabs. Option lists live in
-  `src/options.ts`, shared with the main screen.
+- **Top row:** ✕ on the left, **Year | Months toggle** on the right. The user preferred the toggle over a Design tab.
+- **Below it, where and apply:** the Lock screen | Home screen | Both picker with the Set wallpaper button attached
+  below it (same width) form one unit, at the user's request. All of it sits in the empty top area kept for the
+  lock-screen clock and ends at ~23% of the height, above the grid (~28%).
+- **Bottom = looks:** Background, Texture and Color tabs. Option lists live in `src/options.ts`, shared with the
+  main screen.
 - **Icons** (expand, close) are drawn with views; no icon font dependency.
 - **Note:** the design called "Dots" in older sections of this file is now **Year**.
