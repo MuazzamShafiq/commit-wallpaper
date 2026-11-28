@@ -74,6 +74,8 @@ type WallpaperEngineNativeModule = {
   getScreenSize(): ScreenSize;
   getSettings(): EngineSettings;
   getThemeCatalog(): ThemeCatalog;
+  getSystemBarInsets(): { top: number; bottom: number };
+  renderTextureSamples(backgroundId: string): Promise<Record<string, string>>;
   setWallpaper(options: SetWallpaperOptions): Promise<AppliedWallpaper>;
   renderPreview(options: RenderOptions): Promise<RenderedImage>;
   renderYear(year: number, options: RenderOptions): Promise<RenderedYear>;
@@ -100,6 +102,16 @@ export function getSettings(): EngineSettings {
 /** Renders today's wallpaper with the chosen design and theme and applies it to the lock screen, home screen or both. */
 export function setWallpaper(options: SetWallpaperOptions): Promise<AppliedWallpaper> {
   return WallpaperEngine.setWallpaper(options);
+}
+
+/** Status bar and navigation bar heights in dp (0 until the window is attached). */
+export function getSystemBarInsets(): { top: number; bottom: number } {
+  return WallpaperEngine.getSystemBarInsets();
+}
+
+/** File URIs of small sample tiles of every texture on a background, keyed by texture id. */
+export function renderTextureSamples(backgroundId: string): Promise<Record<string, string>> {
+  return WallpaperEngine.renderTextureSamples(backgroundId);
 }
 
 /** Every background, texture and accent, with the colors the renderer uses. */

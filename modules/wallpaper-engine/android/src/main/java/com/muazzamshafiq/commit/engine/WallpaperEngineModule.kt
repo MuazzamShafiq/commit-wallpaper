@@ -2,6 +2,7 @@ package com.muazzamshafiq.commit.engine
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -12,7 +13,14 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
 import java.io.File
+import java.io.FileOutputStream
 import java.util.TimeZone
+
+/**
+ * Texture tiles are generated this small and shown about twice as large, so grain and weave stay
+ * visible in a 40 dp tile.
+ */
+private const val TEXTURE_SAMPLE_PX = 64
 
 class RenderOptions : Record {
   /** Defaults to today when year, month and day aren't all given. */
@@ -99,6 +107,52 @@ class WallpaperEngineModule : Module() {
       )
       settings.updateLog = UpdatePolicy.appendLog(settings.updateLog, entry)
       mapOf("target" to target.id, "design" to design.id, "appliedDate" to progress.isoDate())
+    }
+
+    /**
+     * Small sample tiles of every texture on [backgroundId], for the texture picker. Cached on disk
+     * by background, since textures never change.
+     */
+    AsyncFunction("renderTextureSamples") { backgroundId: String ->
+      val background = ThemeBackground.fromId(backgroundId)
+      val dir = File(context.cacheDir, "texture-samples").apply { mkdirs() }
+      ThemeTexture.entries.associate { texture ->
+        val file = File(dir, "${background.id}-${texture.id}.png")
+        if (!file.exists()) {
+          val size = TEXTURE_SAMPLE_PX
+          val pixels = TextureGenerator.pixels(size, size, background.color, texture)
+          val bitmap = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+          try {
+            FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+          } finally {
+            bitmap.recycle()
+          }
+        }
+        texture.id to "file://${file.absolutePath}"
+      }
+    }
+
+    /**
+     * Status bar and navigation bar heights in dp, read from the current window, so the UI can stay
+     * clear of them. (Replaces react-native-safe-area-context, whose native build hits the Windows
+     * 260-character path limit.)
+     */
+    Function("getSystemBarInsets") {
+      val activity = appContext.currentActivity
+      val density = context.resources.displayMetrics.density
+      val insets = activity?.window?.decorView?.rootWindowInsets
+      val (top, bottom) = when {
+        insets == null -> 0 to 0
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
+          val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+          bars.top to bars.bottom
+        }
+        else -> {
+          @Suppress("DEPRECATION")
+          insets.systemWindowInsetTop to insets.systemWindowInsetBottom
+        }
+      }
+      mapOf("top" to top / density, "bottom" to bottom / density)
     }
 
     Function("getAutoUpdateStatus") { autoUpdateStatus() }
