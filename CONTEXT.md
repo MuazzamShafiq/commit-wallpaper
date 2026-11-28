@@ -122,6 +122,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **The footer handles the last days:** "1 day left" (singular) on Dec 30, "Last day · 100% complete" on Dec 31. |
 | 2026-11-28 | **Design change after seeing it on the lock screen:** past days in **soft white** `#E6E6E6` (pure white is harsh on AMOLED at night), only today in red; grid **enlarged 1.45×** (option C of 4 mockups shown on the phone). |
 | 2026-11-28 | **Footer clear of the fingerprint sensor:** the footer sat on the S20 FE's in-display sensor. Below the sensor there's no room, so we switched to a **17-column grid** (option C of 3 mockups: A = footer above the grid, B = smaller 15-column grid), with grid and footer **centered in a safe band from 23.3% to 86% of the height**. |
+| 2026-11-28 | **Keep the start, shrink the dots:** the footer overlapped the lock screen's charging info, so the first row stays at 27.65%, the dots are 10% smaller (still 17 columns), and everything ends above 78%. |
 
 ## 7. Open questions
 
@@ -277,10 +278,12 @@ Chosen to keep a full development history, show good practice on the user's prof
   text size 0.037 × width.
 - **Enlarged 1.45× (design change, #15):** dot spacing = 0.825 × width / 14 (15 columns), so the grid spanned 84% of the width
   but ran down to 87% of the height, onto the fingerprint sensor.
-- **17 columns + safe band (#17, current):** 17 columns × 22 rows (last row: 8 dots, or 9 in leap years), dot spacing =
-  0.825 × width / 16. Grid and footer are **one block, centered in a safe band** from 23.3% (below the lock-screen clock)
-  to 86% (above the fingerprint sensor). If the band is too short, the dots shrink to fit. On 1080×2400: 40 px dots,
-  grid 86% wide, top at about 27%, footer at about 81%.
+- **17 columns + safe band (#17):** 17 columns × 22 rows (last row: 8 dots, or 9 in leap years). Grid and footer
+  are one block. At first the block was centered between 23.3% and 86%, giving 40 px dots with the footer at about 81%.
+- **Smaller dots, top anchored (#17, current):** on the lock screen the footer then overlapped Samsung's **charging
+  info** (around 80%). The user liked the starting row, so the block is now **anchored at 27.65%** (the same start) and
+  the dots are **10% smaller** (dot spacing = 0.7425 × width / 16). Nothing is drawn below **78%**; on short screens the
+  dots shrink to fit. On 1080×2400: 36 px dots, grid 78% wide, footer ends at about 76%.
 - **S20 FE fingerprint sensor:** `/sys/class/fingerprint/fingerprint/position` = `11.41,0.00,9.10,9.10,14.80,…` (mm):
   center 11.41 mm from the bottom, 9.1 mm sensor, 14.8 mm touch area. At 406 dpi (16 px/mm): touch area y = 2099–2336 of
   2400 (87.5–97.3%). Pixel and most other phones with an in-display sensor also put it in the bottom ~12%.
