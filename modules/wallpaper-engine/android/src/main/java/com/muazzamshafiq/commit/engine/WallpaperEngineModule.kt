@@ -22,6 +22,19 @@ class RenderOptions : Record {
 
   /** "dots" or "months". Defaults to the saved design. */
   @Field val design: String? = null
+
+  /** Theme ids; each defaults to the saved theme's value. */
+  @Field val background: String? = null
+  @Field val texture: String? = null
+  @Field val accent: String? = null
+}
+
+class SetWallpaperOptions : Record {
+  @Field val target: String = WallpaperTarget.DEFAULT.id
+  @Field val design: String = WallpaperDesign.DEFAULT.id
+  @Field val background: String = Theme.DEFAULT.background.id
+  @Field val texture: String = Theme.DEFAULT.texture.id
+  @Field val accent: String = Theme.DEFAULT.accent.id
 }
 
 class SetWallpaperFailedException(cause: Throwable) :
@@ -44,18 +57,35 @@ class WallpaperEngineModule : Module() {
       mapOf(
         "target" to settings.target.id,
         "design" to settings.design.id,
+        "background" to settings.theme.background.id,
+        "texture" to settings.theme.texture.id,
+        "accent" to settings.theme.accent.id,
         "autoUpdate" to settings.autoUpdate,
         "lastAppliedDate" to settings.lastAppliedDate,
         "firstDayOfWeek" to DeviceCalendar.firstDayOfWeek(),
       )
     }
 
-    AsyncFunction("setWallpaper") { targetId: String, designId: String ->
-      val target = WallpaperTarget.fromId(targetId)
-      val design = WallpaperDesign.fromId(designId)
+    /** Names and colors of every theme option, so the app's pickers use the same palette as the renderer. */
+    Function("getThemeCatalog") {
+      mapOf(
+        "backgrounds" to ThemeBackground.entries.map {
+          mapOf("id" to it.id, "label" to it.label, "family" to it.family.name.lowercase(), "color" to hex(it.color))
+        },
+        "textures" to ThemeTexture.entries.map { mapOf("id" to it.id, "label" to it.label) },
+        "accents" to ThemeAccent.entries.map {
+          mapOf("id" to it.id, "label" to it.label, "onDark" to hex(it.onDark), "onLight" to hex(it.onLight))
+        },
+      )
+    }
+
+    AsyncFunction("setWallpaper") { options: SetWallpaperOptions ->
+      val target = WallpaperTarget.fromId(options.target)
+      val design = WallpaperDesign.fromId(options.design)
+      val theme = Theme.fromIds(options.background, options.texture, options.accent)
       val progress = YearProgress.today()
       try {
-        WallpaperApplier.apply(context, target, design, progress)
+        WallpaperApplier.apply(context, target, design, theme, progress)
       } catch (e: Exception) {
         throw SetWallpaperFailedException(e)
       }
@@ -65,7 +95,7 @@ class WallpaperEngineModule : Module() {
         System.currentTimeMillis(),
         TimeZone.getDefault(),
         UpdateReason.MANUAL,
-        "set from app (${target.id}, ${design.id})",
+        "set from app (${target.id}, ${design.id}, ${theme.background.id}/${theme.texture.id}/${theme.accent.id})",
       )
       settings.updateLog = UpdatePolicy.appendLog(settings.updateLog, entry)
       mapOf("target" to target.id, "design" to design.id, "appliedDate" to progress.isoDate())
@@ -111,18 +141,20 @@ class WallpaperEngineModule : Module() {
     AsyncFunction("renderPreview") { options: RenderOptions ->
       val progress = progressFor(options)
       val design = options.design?.let(WallpaperDesign::fromId) ?: EngineSettings(context).design
+      val theme = themeFor(options)
       val size = ScreenSize.of(context)
       val dir = File(context.cacheDir, "preview").apply { mkdirs() }
       dir.listFiles()?.forEach { it.delete() }
       // A unique name per render, so <Image> doesn't show a cached copy.
       val file = File(dir, "preview-${design.id}-${System.currentTimeMillis()}.png")
-      WallpaperRenderer.renderToFile(file, size.width, size.height, progress, design, DeviceCalendar.firstDayOfWeek())
+      WallpaperRenderer.renderToFile(file, size.width, size.height, progress, design, DeviceCalendar.firstDayOfWeek(), theme)
       mapOf("uri" to "file://${file.absolutePath}", "width" to size.width, "height" to size.height)
     }
 
     // Dev tool: renders every day of a year for visual QA (see scripts/pull-renders.mjs).
-    AsyncFunction("renderYear") { year: Int, designId: String ->
-      val design = WallpaperDesign.fromId(designId)
+    AsyncFunction("renderYear") { year: Int, options: RenderOptions ->
+      val design = options.design?.let(WallpaperDesign::fromId) ?: EngineSettings(context).design
+      val theme = themeFor(options)
       val firstDayOfWeek = DeviceCalendar.firstDayOfWeek()
       val size = ScreenSize.of(context)
       val dir = File(context.cacheDir, "renders/$year")
@@ -131,7 +163,7 @@ class WallpaperEngineModule : Module() {
       val totalDays = YearProgress(year, 1).totalDays
       for (day in 1..totalDays) {
         val file = File(dir, "day-%03d.png".format(day))
-        WallpaperRenderer.renderToFile(file, size.width, size.height, YearProgress(year, day), design, firstDayOfWeek)
+        WallpaperRenderer.renderToFile(file, size.width, size.height, YearProgress(year, day), design, firstDayOfWeek, theme)
       }
       mapOf("directory" to dir.absolutePath, "count" to totalDays, "width" to size.width, "height" to size.height)
     }
@@ -149,6 +181,18 @@ class WallpaperEngineModule : Module() {
       "log" to settings.updateLog,
     )
   }
+
+  /** The theme in [options], falling back to the saved theme for anything not given. */
+  private fun themeFor(options: RenderOptions): Theme {
+    val saved = EngineSettings(context).theme
+    return Theme(
+      options.background?.let(ThemeBackground::fromId) ?: saved.background,
+      options.texture?.let(ThemeTexture::fromId) ?: saved.texture,
+      options.accent?.let(ThemeAccent::fromId) ?: saved.accent,
+    )
+  }
+
+  private fun hex(color: Int): String = "#%06X".format(color and 0xFFFFFF)
 
   private fun progressFor(options: RenderOptions): YearProgress {
     val year = options.year

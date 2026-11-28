@@ -20,7 +20,7 @@ object DailyUpdater {
       UpdateDecision.NEVER_SET -> "never-set"
       UpdateDecision.UP_TO_DATE -> "up-to-date"
       UpdateDecision.UPDATE -> try {
-        WallpaperApplier.apply(appContext, settings.target, settings.design, today)
+        WallpaperApplier.apply(appContext, settings.target, settings.design, settings.theme, today)
         "updated"
       } catch (e: Exception) {
         "failed: ${e.message ?: e.javaClass.simpleName}"
