@@ -6,11 +6,10 @@ import {
   Modal,
   PanResponder,
   Pressable,
-  ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
+import { useInsets } from '../insets';
 
 import type {
   RenderedImage,
@@ -24,15 +23,7 @@ import { colors } from '../theme/colors';
 import { CheckIcon, CloseIcon } from './Icons';
 import { SegmentedControl } from './SegmentedControl';
 import { SetWallpaperDialog } from './SetWallpaperDialog';
-import { Chip, Swatch, familyOf } from './ThemeOptions';
-
-type Tab = 'background' | 'texture' | 'accent';
-
-const TABS: { value: Tab; label: string }[] = [
-  { value: 'background', label: 'Background' },
-  { value: 'texture', label: 'Texture' },
-  { value: 'accent', label: 'Color' },
-];
+import { ThemeSwitcher } from './ThemeSwitcher';
 
 /** A downward swipe longer than this closes the preview. */
 const CLOSE_SWIPE = 120;
@@ -45,6 +36,8 @@ type Props = {
   catalog: ThemeCatalog;
   theme: ThemeChoice;
   onThemeChange: (theme: ThemeChoice) => void;
+  /** Sample tiles of each texture on the current background. */
+  textureSamples: Record<string, string>;
   design: WallpaperDesign;
   onDesignChange: (design: WallpaperDesign) => void;
   target: WallpaperTarget;
@@ -60,8 +53,8 @@ type Props = {
 /**
  * The wallpaper at full screen, pixel for pixel (the render is the screen's exact size), with the
  * system bars drawn over it like a real lock screen. One slim top row (✕, Year | Months, ✓) and the
- * look switcher at the bottom; ✓ opens a dialog that asks where to set it. Tap the wallpaper to hide
- * the controls; swipe down, press back or tap ✕ to close.
+ * same look switcher as the main screen at the bottom; ✓ opens a dialog that asks where to set it.
+ * Tap the wallpaper to hide the controls; swipe down, press back or tap ✕ to close.
  */
 export function FullScreenPreview({
   visible,
@@ -70,6 +63,7 @@ export function FullScreenPreview({
   catalog,
   theme,
   onThemeChange,
+  textureSamples,
   design,
   onDesignChange,
   target,
@@ -81,11 +75,8 @@ export function FullScreenPreview({
 }: Props) {
   const [controlsVisible, setControlsVisible] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>('texture');
   const screen = Dimensions.get('screen');
-  const family = familyOf(catalog, theme);
-  const backdrop = catalog.backgrounds.find((b) => b.id === theme.background)?.color;
-  const set = (patch: Partial<ThemeChoice>) => onThemeChange({ ...theme, ...patch });
+  const insets = useInsets();
 
   // On the wallpaper itself: a tap toggles the controls, a swipe down closes.
   const gestures = useMemo(
@@ -131,7 +122,7 @@ export function FullScreenPreview({
       {controlsVisible && (
         <>
           {/* One slim row in the empty area kept for the lock-screen clock: ✕, design, ✓. */}
-          <View style={styles.topRow} pointerEvents="box-none">
+          <View style={[styles.topRow, { top: insets.top + 12 }]} pointerEvents="box-none">
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close full-screen preview"
@@ -159,66 +150,23 @@ export function FullScreenPreview({
               <CheckIcon />
             </Pressable>
           </View>
-          {rendering && <ActivityIndicator style={styles.spinner} color={colors.textPrimary} />}
+          {rendering && (
+            <ActivityIndicator
+              style={[styles.spinner, { top: insets.top + 64 }]}
+              color={colors.textPrimary}
+            />
+          )}
 
-          <View style={styles.panel}>
-            <View style={styles.tabs} accessibilityRole="tablist">
-              {TABS.map((t) => (
-                <Pressable
-                  key={t.value}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: t.value === tab }}
-                  onPress={() => setTab(t.value)}
-                  style={[styles.tab, t.value === tab && styles.tabSelected]}
-                >
-                  <Text style={[styles.tabText, t.value === tab && styles.tabTextSelected]}>
-                    {t.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.optionsRow}
-              contentContainerStyle={styles.options}
-              accessibilityRole="radiogroup"
-            >
-              {tab === 'background' &&
-                catalog.backgrounds.map((b) => (
-                  <Swatch
-                    key={b.id}
-                    label={b.label}
-                    color={b.color}
-                    selected={b.id === theme.background}
-                    disabled={applying}
-                    onPress={() => set({ background: b.id })}
-                  />
-                ))}
-              {tab === 'texture' &&
-                catalog.textures.map((t) => (
-                  <Chip
-                    key={t.id}
-                    label={t.label}
-                    selected={t.id === theme.texture}
-                    disabled={applying}
-                    onPress={() => set({ texture: t.id })}
-                  />
-                ))}
-              {tab === 'accent' &&
-                catalog.accents.map((a) => (
-                  <Swatch
-                    key={a.id}
-                    label={a.label}
-                    color={family === 'dark' ? a.onDark : a.onLight}
-                    backdrop={backdrop}
-                    selected={a.id === theme.accent}
-                    disabled={applying}
-                    onPress={() => set({ accent: a.id })}
-                  />
-                ))}
-            </ScrollView>
+          {/* Short enough to sit below the footer, which ends at ~76% of the screen height. */}
+          <View style={[styles.panel, { bottom: insets.bottom + 8 }]}>
+            <ThemeSwitcher
+              catalog={catalog}
+              theme={theme}
+              onChange={onThemeChange}
+              textureSamples={textureSamples}
+              disabled={applying}
+              dense
+            />
           </View>
         </>
       )}
@@ -243,7 +191,6 @@ const styles = StyleSheet.create({
   },
   topRow: {
     position: 'absolute',
-    top: 48,
     left: 16,
     right: 16,
     flexDirection: 'row',
@@ -263,53 +210,15 @@ const styles = StyleSheet.create({
   },
   spinner: {
     position: 'absolute',
-    top: 100,
     alignSelf: 'center',
   },
-  // Short enough to sit below the footer, which ends at ~76% of the screen height.
   panel: {
     position: 'absolute',
     left: 12,
     right: 12,
-    bottom: 52,
     backgroundColor: 'rgba(12,12,12,0.86)',
     borderRadius: 20,
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 12,
-    gap: 8,
-  },
-  tabs: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 6,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  tabSelected: {
-    backgroundColor: colors.dotFuture,
-  },
-  tabText: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  tabTextSelected: {
-    color: colors.textPrimary,
-  },
-  // Fixed height (the 40 dp swatches + 2 dp each side), so the panel keeps its size on every tab:
-  // texture chips are shorter than swatches and used to make it shrink.
-  optionsRow: {
-    height: 44,
-    flexGrow: 0,
-  },
-  // Centered when the options fit; scrolls sideways when they don't.
-  options: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    gap: 10,
-    alignItems: 'center',
   },
 });

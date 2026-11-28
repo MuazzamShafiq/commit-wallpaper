@@ -4,12 +4,12 @@ import {
   ActivityIndicator,
   AppState,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useInsets } from './src/insets';
 
 import {
   type AutoUpdateStatus,
@@ -23,6 +23,7 @@ import {
   getThemeCatalog,
   openExactAlarmSettings,
   renderPreview,
+  renderTextureSamples,
   setAutoUpdate,
   setWallpaper,
 } from './modules/wallpaper-engine';
@@ -30,15 +31,24 @@ import { AutoUpdateCard } from './src/components/AutoUpdateCard';
 import { DevTools } from './src/components/DevTools';
 import { FullScreenPreview } from './src/components/FullScreenPreview';
 import { SegmentedControl } from './src/components/SegmentedControl';
-import { ThemePicker } from './src/components/ThemePicker';
+import { SetWallpaperDialog } from './src/components/SetWallpaperDialog';
+import { SettingsSheet } from './src/components/SettingsSheet';
+import { ThemeSwitcher } from './src/components/ThemeSwitcher';
 import { WallpaperPreview } from './src/components/WallpaperPreview';
-import { DESIGN_OPTIONS, TARGET_NAMES, TARGET_OPTIONS } from './src/options';
+import { DESIGN_OPTIONS } from './src/options';
 import { colors } from './src/theme/colors';
 
-type Status = { kind: 'success' | 'error'; message: string } | null;
-
 export default function App() {
+  return <Editor />;
+}
+
+/**
+ * The editor: a big preview, Year | Months, one Background / Texture / Color switcher and the Set
+ * wallpaper button, all on one screen. Rarely changed settings live behind ⚙.
+ */
+function Editor() {
   const window = useWindowDimensions();
+  const insets = useInsets();
   const [preview, setPreview] = useState<RenderedImage | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [saved] = useState(getSettings);
@@ -50,10 +60,15 @@ export default function App() {
     texture: saved.texture,
     accent: saved.accent,
   });
+  const [textureSamples, setTextureSamples] = useState<Record<string, string>>({});
   const [applying, setApplying] = useState(false);
   const [rendering, setRendering] = useState(false);
   const [fullScreen, setFullScreen] = useState(false);
-  const [status, setStatus] = useState<Status>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // The preview fills whatever height is left after the controls, measured on layout.
+  const [previewHeight, setPreviewHeight] = useState(0);
   const [autoUpdate, setAutoUpdateStatus] = useState<AutoUpdateStatus>(getAutoUpdateStatus);
 
   const refreshAutoUpdate = useCallback(() => setAutoUpdateStatus(getAutoUpdateStatus()), []);
@@ -84,16 +99,26 @@ export default function App() {
     };
   }, [design, theme]);
 
+  // Texture tiles show the chosen background.
+  useEffect(() => {
+    let current = true;
+    renderTextureSamples(theme.background)
+      .then((samples) => current && setTextureSamples(samples))
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [theme.background]);
+
   /** Sets the wallpaper; resolves true on success. */
   async function apply(): Promise<boolean> {
     setApplying(true);
-    setStatus(null);
+    setError(null);
     try {
       await setWallpaper({ target, design, ...theme });
-      setStatus({ kind: 'success', message: `Wallpaper set on your ${TARGET_NAMES[target]}` });
       return true;
     } catch (e) {
-      setStatus({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
+      setError(e instanceof Error ? e.message : String(e));
       return false;
     } finally {
       setApplying(false);
@@ -106,19 +131,41 @@ export default function App() {
   }
 
   return (
-    <View style={styles.screen}>
-      {/* The preview stays pinned while the controls scroll, so every change is visible. */}
+    <View
+      style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}
+    >
       <View style={styles.header}>
+        <View style={styles.headerSide} />
         <Text style={styles.title}>Commit</Text>
-        <WallpaperPreview
-          preview={preview}
-          error={previewError}
-          height={window.height * 0.36}
-          onExpand={() => setFullScreen(true)}
-        />
+        <View style={styles.headerSide}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
+            onPress={() => setSettingsOpen(true)}
+            style={styles.iconButton}
+            hitSlop={8}
+          >
+            <Text style={styles.gear}>⚙</Text>
+          </Pressable>
+        </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.container}>
+      <View
+        style={styles.previewArea}
+        onLayout={(e) => setPreviewHeight(Math.floor(e.nativeEvent.layout.height))}
+      >
+        {previewHeight > 0 && (
+          <WallpaperPreview
+            preview={preview}
+            error={previewError}
+            height={previewHeight}
+            onExpand={() => setFullScreen(true)}
+          />
+        )}
+        {rendering && <ActivityIndicator style={styles.spinner} color={colors.textPrimary} />}
+      </View>
+
+      <View style={styles.centered}>
         <SegmentedControl
           accessibilityLabel="Design"
           options={DESIGN_OPTIONS}
@@ -126,42 +173,43 @@ export default function App() {
           onChange={setDesign}
           disabled={applying}
         />
+      </View>
 
-        <ThemePicker catalog={catalog} value={theme} onChange={setTheme} disabled={applying} />
-
-        <SegmentedControl
-          accessibilityLabel="Where to set the wallpaper"
-          options={TARGET_OPTIONS}
-          value={target}
-          onChange={setTarget}
+      <View style={styles.switcher}>
+        <ThemeSwitcher
+          catalog={catalog}
+          theme={theme}
+          onChange={setTheme}
+          textureSamples={textureSamples}
           disabled={applying}
         />
+      </View>
 
-        <Pressable
-          accessibilityRole="button"
-          disabled={applying}
-          onPress={apply}
-          style={({ pressed }) => [styles.button, (pressed || applying) && styles.buttonPressed]}
-        >
-          {applying ? (
-            <ActivityIndicator color={colors.textPrimary} />
-          ) : (
-            <Text style={styles.buttonText}>Set wallpaper</Text>
-          )}
-        </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        disabled={applying}
+        onPress={() => setDialogOpen(true)}
+        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+      >
+        <Text style={styles.buttonText}>Set wallpaper</Text>
+      </Pressable>
 
-        <Text
-          style={[styles.status, status?.kind === 'error' ? styles.statusError : styles.statusOk]}
-        >
-          {status?.message ?? ' '}
-        </Text>
+      {dialogOpen && (
+        <SetWallpaperDialog
+          target={target}
+          onTargetChange={setTarget}
+          onConfirm={apply}
+          errorMessage={error}
+          onDismiss={() => setDialogOpen(false)}
+        />
+      )}
 
+      <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)}>
         <AutoUpdateCard
           status={autoUpdate}
           onToggle={toggleAutoUpdate}
           onAllowExactAlarms={openExactAlarmSettings}
         />
-
         {__DEV__ && (
           <DevTools
             design={design}
@@ -171,7 +219,8 @@ export default function App() {
             onChanged={refreshAutoUpdate}
           />
         )}
-      </ScrollView>
+      </SettingsSheet>
+
       <FullScreenPreview
         visible={fullScreen}
         preview={preview}
@@ -179,13 +228,14 @@ export default function App() {
         catalog={catalog}
         theme={theme}
         onThemeChange={setTheme}
+        textureSamples={textureSamples}
         design={design}
         onDesignChange={setDesign}
         target={target}
         onTargetChange={setTarget}
         onSetWallpaper={apply}
         applying={applying}
-        errorMessage={status?.kind === 'error' ? status.message : null}
+        errorMessage={error}
         onClose={() => setFullScreen(false)}
       />
 
@@ -198,34 +248,56 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+    paddingHorizontal: 16,
+    gap: 16,
   },
   header: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingTop: 44,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surface,
+    justifyContent: 'space-between',
+    height: 48,
   },
-  // 24 dp between the main blocks (design, theme, target, action) on the 4/8 dp grid.
-  container: {
-    alignItems: 'center',
-    gap: 24,
-    paddingTop: 18,
-    // Room to scroll past the navigation bar; proper safe-area insets come in v0.7.0.
-    paddingBottom: 120,
+  headerSide: {
+    width: 44,
+    alignItems: 'flex-end',
   },
   title: {
     color: colors.accent,
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '700',
+  },
+  iconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gear: {
+    color: colors.textMuted,
+    fontSize: 20,
+  },
+  previewArea: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  spinner: {
+    position: 'absolute',
+    top: 12,
+  },
+  centered: {
+    alignItems: 'center',
+  },
+  switcher: {
+    alignSelf: 'stretch',
   },
   button: {
     backgroundColor: colors.accent,
     borderRadius: 14,
-    minWidth: 220,
-    paddingVertical: 14,
+    height: 48,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonPressed: {
     opacity: 0.7,
@@ -234,14 +306,5 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 16,
     fontWeight: '700',
-  },
-  status: {
-    fontSize: 13,
-  },
-  statusOk: {
-    color: colors.success,
-  },
-  statusError: {
-    color: colors.accent,
   },
 });
