@@ -42,3 +42,7 @@ yarn-error.*
 
 # Visual QA renders (npm run renders:pull)
 /renders
+
+# Local Expo module build output
+modules/*/android/build/
+modules/*/android/.gradle/
