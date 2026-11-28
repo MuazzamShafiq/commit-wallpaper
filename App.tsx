@@ -1,8 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -10,62 +9,81 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import { type RenderedImage, renderPreview, renderYear } from './modules/wallpaper-engine';
+import {
+  type RenderedImage,
+  type WallpaperTarget,
+  getSettings,
+  renderPreview,
+  setWallpaper,
+} from './modules/wallpaper-engine';
+import { DevTools } from './src/components/DevTools';
+import { TargetPicker } from './src/components/TargetPicker';
+import { WallpaperPreview } from './src/components/WallpaperPreview';
 import { colors } from './src/theme/colors';
 
+const TARGET_NAMES: Record<WallpaperTarget, string> = {
+  lock: 'lock screen',
+  home: 'home screen',
+  both: 'lock and home screens',
+};
+
+type Status = { kind: 'success' | 'error'; message: string } | null;
+
 export default function App() {
-  const [preview, setPreview] = useState<RenderedImage | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [devStatus, setDevStatus] = useState<string | null>(null);
   const window = useWindowDimensions();
+  const [preview, setPreview] = useState<RenderedImage | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [target, setTarget] = useState<WallpaperTarget>(() => getSettings().target);
+  const [applying, setApplying] = useState(false);
+  const [status, setStatus] = useState<Status>(null);
 
   useEffect(() => {
     renderPreview()
       .then(setPreview)
-      .catch((e: unknown) => setError(String(e)));
+      .catch((e: unknown) => setPreviewError(String(e)));
   }, []);
 
-  const renderAllDays = useCallback(async (year: number) => {
-    setDevStatus(`Rendering ${year}…`);
+  async function apply() {
+    setApplying(true);
+    setStatus(null);
     try {
-      const result = await renderYear(year);
-      setDevStatus(`Rendered ${result.count} days of ${year}`);
+      await setWallpaper(target);
+      setStatus({ kind: 'success', message: `Wallpaper set on your ${TARGET_NAMES[target]}` });
     } catch (e) {
-      setDevStatus(`Failed: ${String(e)}`);
+      setStatus({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setApplying(false);
     }
-  }, []);
-
-  // Fit the preview inside ~65% of the window height, keeping the screen's aspect ratio.
-  const previewHeight = window.height * 0.65;
-  const previewWidth = preview ? (previewHeight * preview.width) / preview.height : 0;
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Commit</Text>
 
-      <View style={[styles.frame, { height: previewHeight, width: previewWidth || undefined }]}>
-        {preview ? (
-          <Image source={{ uri: preview.uri }} style={styles.preview} resizeMode="contain" />
-        ) : error ? (
-          <Text style={styles.error}>{error}</Text>
-        ) : (
-          <ActivityIndicator color={colors.accent} />
-        )}
-      </View>
+      <WallpaperPreview preview={preview} error={previewError} height={window.height * 0.52} />
 
-      {__DEV__ && (
-        <View style={styles.devTools}>
-          <Text style={styles.devLabel}>Dev: render every day for QA</Text>
-          <View style={styles.devRow}>
-            {[new Date().getFullYear(), 2028].map((year) => (
-              <Pressable key={year} style={styles.devButton} onPress={() => renderAllDays(year)}>
-                <Text style={styles.devButtonText}>{year}</Text>
-              </Pressable>
-            ))}
-          </View>
-          {devStatus && <Text style={styles.devLabel}>{devStatus}</Text>}
-        </View>
-      )}
+      <TargetPicker value={target} onChange={setTarget} disabled={applying} />
+
+      <Pressable
+        accessibilityRole="button"
+        disabled={applying}
+        onPress={apply}
+        style={({ pressed }) => [styles.button, (pressed || applying) && styles.buttonPressed]}
+      >
+        {applying ? (
+          <ActivityIndicator color={colors.textPrimary} />
+        ) : (
+          <Text style={styles.buttonText}>Set wallpaper</Text>
+        )}
+      </Pressable>
+
+      <Text
+        style={[styles.status, status?.kind === 'error' ? styles.statusError : styles.statusOk]}
+      >
+        {status?.message ?? ' '}
+      </Text>
+
+      {__DEV__ && <DevTools />}
 
       <StatusBar style="light" />
     </View>
@@ -78,51 +96,35 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 20,
+    gap: 18,
   },
   title: {
     color: colors.accent,
     fontSize: 28,
     fontWeight: '700',
   },
-  frame: {
-    aspectRatio: 9 / 20,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.dotFuture,
-    overflow: 'hidden',
+  button: {
+    backgroundColor: colors.accent,
+    borderRadius: 14,
+    minWidth: 220,
+    paddingVertical: 14,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  preview: {
-    width: '100%',
-    height: '100%',
+  buttonPressed: {
+    opacity: 0.7,
   },
-  error: {
-    color: colors.textMuted,
-    padding: 16,
-    textAlign: 'center',
-  },
-  devTools: {
-    alignItems: 'center',
-    gap: 8,
-  },
-  devRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  devLabel: {
-    color: colors.textMuted,
-    fontSize: 12,
-  },
-  devButton: {
-    borderColor: colors.dotFuture,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  devButtonText: {
+  buttonText: {
     color: colors.textPrimary,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  status: {
+    fontSize: 13,
+  },
+  statusOk: {
+    color: colors.success,
+  },
+  statusError: {
+    color: colors.accent,
   },
 });

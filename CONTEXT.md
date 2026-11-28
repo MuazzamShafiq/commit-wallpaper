@@ -92,6 +92,8 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 - In-app preview, plus "set now" (Android) / "set up automation" guide (iOS).
 - Home screen variant (more of the screen is covered by icons).
 
+- **Home-screen layout variant:** on the home screen, widgets, app icons and the page indicator cover the lower grid
+  and the footer (seen on the S20 FE). Idea: a smaller grid placed higher, or no footer, when the target is home or both.
 - Lock-screen clock position differs by manufacturer (Pixel vs Samsung, etc.). Maybe a later setting
   to nudge the grid up or down.
 
@@ -232,7 +234,7 @@ Each milestone ends with a pushed commit, a git tag and a short changelog note.
 | ----------- | ----------------- | ------------------------------------------------------------------------------ |
 | `v0.0.1` ✅ | Concept & repo    | CONTEXT.md and the reference are on GitHub                                     |
 | `v0.1.0` ✅ | Scaffold          | Expo + TS project and dev build run on a device or emulator                    |
-| `v0.2.0`    | Renderer          | The Kotlin renderer draws the year grid like the reference; preview in the app |
+| `v0.2.0` ✅ | Renderer          | The Kotlin renderer draws the year grid like the reference; preview in the app |
 | `v0.3.0`    | Set wallpaper     | A "Set wallpaper" button with lock / home / both                               |
 | `v0.4.0`    | Daily auto-update | Updates itself after midnight and survives reboot and time changes             |
 | `v0.5.0`    | Polish            | Settings saved, onboarding, battery-optimization hint, app icon                |
@@ -277,3 +279,14 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Layout math is pure Kotlin** (no Android imports), so it's unit-tested on the JVM and in CI.
 - **QA:** all of 2026 (365 days) and 2028 (366 days) rendered on the S20 FE and checked against the reference.
 - **Speed:** about 0.5 s per 1080×2400 PNG on the S20 FE, which is fine for one render a day.
+
+## 15. Setting the wallpaper (v0.3.0)
+
+- `WallpaperManager.setBitmap(bitmap, null, allowBackup = true, flags)`: lock = `FLAG_LOCK`, home = `FLAG_SYSTEM`, both = both flags.
+- `SET_WALLPAPER` is a normal permission (no prompt), declared in the module's own `AndroidManifest.xml`.
+- **Default target: lock screen** (the reference is a lock-screen design).
+- The target and the last applied date (`yyyy-MM-dd`) are saved in SharedPreferences (`commit_engine`), so the v0.4.0
+  background job can read them without JS.
+- `WallpaperApplier`, `ScreenSize` and `EngineSettings` are plain Kotlin, with no Expo or React dependencies, so the
+  background job can reuse them.
+- Tested on the S20 FE: target "both" applied at full 1080×2400 with no cropping or zoom.

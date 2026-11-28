@@ -13,8 +13,20 @@ export type RenderedImage = ScreenSize & { uri: string };
 
 export type RenderedYear = ScreenSize & { directory: string; count: number };
 
+export type WallpaperTarget = 'lock' | 'home' | 'both';
+
+export type EngineSettings = {
+  target: WallpaperTarget;
+  /** yyyy-MM-dd of the last successful update, or null if never applied. */
+  lastAppliedDate: string | null;
+};
+
+export type AppliedWallpaper = { target: WallpaperTarget; appliedDate: string };
+
 type WallpaperEngineNativeModule = {
   getScreenSize(): ScreenSize;
+  getSettings(): EngineSettings;
+  setWallpaper(target: WallpaperTarget): Promise<AppliedWallpaper>;
   renderPreview(options: RenderOptions): Promise<RenderedImage>;
   renderYear(year: number): Promise<RenderedYear>;
 };
@@ -24,6 +36,16 @@ const WallpaperEngine = requireNativeModule<WallpaperEngineNativeModule>('Wallpa
 /** Physical screen size in portrait, in pixels. */
 export function getScreenSize(): ScreenSize {
   return WallpaperEngine.getScreenSize();
+}
+
+/** Saved target and last update date (stored natively for the background job). */
+export function getSettings(): EngineSettings {
+  return WallpaperEngine.getSettings();
+}
+
+/** Renders today's wallpaper and applies it to the lock screen, home screen or both. */
+export function setWallpaper(target: WallpaperTarget): Promise<AppliedWallpaper> {
+  return WallpaperEngine.setWallpaper(target);
 }
 
 /** Renders the wallpaper at screen resolution to a PNG in the app cache. */
