@@ -358,7 +358,7 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Test limitation:** `cmd jobscheduler run -f` doesn't start this periodic job from a killed process right after
   it has run. That's a quirk of the test command; natural hourly runs show up in `lastCheck`.
 - **Still to verify:** the first real midnight (night of Nov 28–29), and a phone restart (expect `boot · …` in the log).
-- **Later (v0.6.0):** Samsung "Sleeping apps" / battery optimization hint. **Launch check:** Play policy for
+- **Later (v0.7.0):** Samsung "Sleeping apps" / battery optimization hint. **Launch check:** Play policy for
   `SCHEDULE_EXACT_ALARM` (not the restricted `USE_EXACT_ALARM`).
 
 ## 18. Themes (v0.6.0)
