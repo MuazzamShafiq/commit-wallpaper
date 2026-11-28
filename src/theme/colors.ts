@@ -1,0 +1,8 @@
+/** Palette taken from the reference wallpaper (References/image.png). */
+export const colors = {
+  background: '#000000',
+  accent: '#E8453C',
+  dotFuture: '#2E2E2E',
+  textPrimary: '#FFFFFF',
+  textMuted: '#8A8A8A',
+} as const;
