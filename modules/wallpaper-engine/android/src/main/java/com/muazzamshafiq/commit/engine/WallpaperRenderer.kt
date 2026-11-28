@@ -21,18 +21,36 @@ object WallpaperRenderer {
     WallpaperDesign.MONTHS -> MonthsLayoutCalculator.compute(width, height, progress, firstDayOfWeek)
   }
 
+  private data class BackgroundKey(val width: Int, val height: Int, val color: Int, val texture: ThemeTexture)
+
+  // The textured background only depends on size, color and texture, so keep the last one:
+  // rendering a whole QA year then generates the texture once instead of 365 times.
+  private var cachedKey: BackgroundKey? = null
+  private var cachedPixels: IntArray? = null
+
+  @Synchronized
+  private fun backgroundPixels(width: Int, height: Int, theme: Theme): IntArray {
+    val key = BackgroundKey(width, height, theme.background.color, theme.texture)
+    cachedPixels?.let { if (key == cachedKey) return it }
+    return TextureGenerator.pixels(width, height, theme.background.color, theme.texture).also {
+      cachedKey = key
+      cachedPixels = it
+    }
+  }
+
   fun render(
     width: Int,
     height: Int,
     progress: YearProgress,
     design: WallpaperDesign = WallpaperDesign.DEFAULT,
     firstDayOfWeek: Int = Calendar.SUNDAY,
-    style: WallpaperStyle = WallpaperStyle(),
+    theme: Theme = Theme.DEFAULT,
   ): Bitmap {
+    val style = theme.style()
     val layout = layoutFor(width, height, progress, design, firstDayOfWeek)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    bitmap.setPixels(backgroundPixels(width, height, theme), 0, width, 0, 0, width, height)
     val canvas = Canvas(bitmap)
-    canvas.drawColor(style.background)
 
     val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.FILL }
     for (dot in layout.dots) {
@@ -82,8 +100,9 @@ object WallpaperRenderer {
     progress: YearProgress,
     design: WallpaperDesign,
     firstDayOfWeek: Int,
+    theme: Theme,
   ) {
-    val bitmap = render(width, height, progress, design, firstDayOfWeek)
+    val bitmap = render(width, height, progress, design, firstDayOfWeek, theme)
     try {
       file.parentFile?.mkdirs()
       FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
