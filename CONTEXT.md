@@ -128,6 +128,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Themes (v0.6.0), mix-and-match:** 10 backgrounds in two families (dark / light), 5 textures as a **separate choice**, 8 accents for today's dot and the footer. **Past days always neutral** (soft white on dark, near-black on light). Mockups approved by the user. |
 | 2026-11-28 | **"Dots" renamed to "Year"** (picker: Year / Months), because both designs are made of dots. Renamed in code too (`YEAR`, id `"year"`); a saved `"dots"` still reads as Year. |
 | 2026-11-28 | **Full-screen preview:** tap the preview (or its expand icon). It shows the wallpaper pixel for pixel, with a quick Background / Texture / Color switcher and a Set wallpaper button. The lock-screen guide overlay was skipped, because OEM layouts differ. |
+| 2026-11-28 | **Editor layout for the main screen** (option A of three, approved from on-phone mockups): big preview, Year / Months, one Background / Texture / Color switcher shared with full screen, Set wallpaper → dialog; daily-update settings behind ⚙. Replaces the long scrolling list. |
 
 ## 7. Open questions
 
@@ -409,3 +410,24 @@ Chosen to keep a full development history, show good practice on the user's prof
   main screen.
 - **Icons** (expand, close) are drawn with views; no icon font dependency.
 - **Note:** the design called "Dots" in older sections of this file is now **Year**.
+
+## 20. Editor layout (v0.6.0)
+
+- **Why:** the scrolling list of pickers looked unbalanced (wrapped rows like "Carbon" alone, a small preview, round
+  swatches mixed with text pills, dark swatches nearly invisible on black). Spacing tweaks didn't fix that, so the
+  screen was restructured.
+- **Main screen, top to bottom:** title + ⚙ · big preview (fills the height left after the controls, measured on
+  layout; tap for full screen) · Year | Months · `ThemeSwitcher` · Set wallpaper (opens the Lock / Home / Both dialog).
+- **`ThemeSwitcher`** (shared with the full-screen preview): Background / Texture / Color tabs over **one row** of
+  labelled options. They're spread evenly when they fit (all 8 colors do), otherwise the row scrolls and starts at the
+  selection. Fixed row height, so it never jumps between tabs. Dark swatches have a faint ring. Full screen uses a
+  `dense` size so the panel stays below the wallpaper's footer.
+- **Texture tiles:** `renderTextureSamples(background)` draws each texture natively on the chosen background at 64 px
+  (shown ~2×, so grain and weave are visible) and caches the files.
+- **⚙ Settings sheet:** the daily-update card (switch, next and last update, on-time permission) and, in dev builds,
+  the dev tools.
+- **Insets:** `getSystemBarInsets()` reads the status and navigation bar heights natively; `useInsets()` in JS.
+  **`react-native-safe-area-context` was tried and dropped:** its C++ codegen creates object-file paths of about 337
+  characters under this project, over Windows' 260 limit for ninja. A short drive (`subst`) can't fix it (still about
+  279, and Expo autolinking fails at a drive root). Keep this in mind before adding libraries with native C++ code on
+  this machine.
