@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { ThemeCatalog, ThemeChoice } from '../../modules/wallpaper-engine';
 import { colors } from '../theme/colors';
+import { Chip, Swatch, familyOf } from './ThemeOptions';
 
 type Props = {
   catalog: ThemeCatalog;
@@ -13,7 +14,7 @@ type Props = {
 /** Mix-and-match theme: background (dark or light), texture, and accent for today's dot and the footer. */
 export function ThemePicker({ catalog, value, onChange, disabled }: Props) {
   const background = catalog.backgrounds.find((b) => b.id === value.background);
-  const family = background?.family ?? 'dark';
+  const family = familyOf(catalog, value);
   const set = (patch: Partial<ThemeChoice>) => onChange({ ...value, ...patch });
 
   return (
@@ -43,23 +44,15 @@ export function ThemePicker({ catalog, value, onChange, disabled }: Props) {
       <View style={styles.section}>
         <Text style={styles.heading}>Texture</Text>
         <View style={styles.row} accessibilityRole="radiogroup">
-          {catalog.textures.map((t) => {
-            const selected = t.id === value.texture;
-            return (
-              <Pressable
-                key={t.id}
-                accessibilityRole="radio"
-                accessibilityState={{ selected, disabled }}
-                disabled={disabled}
-                onPress={() => set({ texture: t.id })}
-                style={[styles.chip, selected && styles.chipSelected]}
-              >
-                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                  {t.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+          {catalog.textures.map((t) => (
+            <Chip
+              key={t.id}
+              label={t.label}
+              selected={t.id === value.texture}
+              disabled={disabled}
+              onPress={() => set({ texture: t.id })}
+            />
+          ))}
         </View>
       </View>
 
@@ -84,33 +77,6 @@ export function ThemePicker({ catalog, value, onChange, disabled }: Props) {
   );
 }
 
-type SwatchProps = {
-  label: string;
-  color: string;
-  /** Shown behind the swatch, so accents are judged on their real background. */
-  backdrop?: string;
-  selected: boolean;
-  disabled?: boolean;
-  onPress: () => void;
-};
-
-function Swatch({ label, color, backdrop, selected, disabled, onPress }: SwatchProps) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      accessibilityState={{ selected, disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.swatchRing, selected && styles.swatchRingSelected]}
-    >
-      <View style={[styles.swatchBackdrop, backdrop ? { backgroundColor: backdrop } : null]}>
-        <View style={[styles.swatch, { backgroundColor: color }]} />
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     width: 320,
@@ -130,43 +96,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
-  },
-  swatchRing: {
-    padding: 3,
-    borderRadius: 22,
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  swatchRingSelected: {
-    borderColor: colors.textPrimary,
-  },
-  swatchBackdrop: {
-    borderRadius: 17,
-    padding: 0,
-  },
-  swatch: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#3A3A3A',
-  },
-  chip: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.dotFuture,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  chipSelected: {
-    backgroundColor: colors.dotFuture,
-    borderColor: colors.textMuted,
-  },
-  chipText: {
-    color: colors.textMuted,
-    fontSize: 13,
-  },
-  chipTextSelected: {
-    color: colors.textPrimary,
   },
 });
