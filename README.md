@@ -1,17 +1,22 @@
 # Commit
 
-**Commit to your year.** An Android app that updates your wallpaper every day with a grid of
-365 dots: the days you've lived this year are filled in, and the days ahead are still waiting.
+**Commit to your year.** An Android app that updates your wallpaper every day with one dot for
+every day of the year: the days you've lived are filled in, and the days ahead are still waiting.
 
 > 🚧 In active development. Target launch: before 1 January 2027.
 
 ## Concept
 
-<img src="References/image.png" alt="Reference: a 365-dot year progress wallpaper" width="240">
+Two designs to choose from:
 
-- One dot per day of the year (366 in leap years)
-- Past days are filled, future days are dimmed
-- A footer shows `X days left · Y% complete`
+| Dots                                                                                                                 | Months                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| <img src="References/image1.png" alt="Reference for the Dots design: a 365-dot year progress wallpaper" width="220"> | <img src="References/image2.png" alt="Reference for the Months design: twelve mini month calendars" width="220"> |
+| One grid of 365 dots (366 in leap years)                                                                             | Twelve mini calendars; the week starts by your region                                                            |
+
+- Past days in soft white, today in red, future days dimmed
+- A footer shows how much of the year is left (`33 days left · 90% complete`, or `33d left · 90%`)
+- Laid out to stay clear of the lock-screen clock, charging info and in-display fingerprint sensors
 - Updates automatically after midnight. You choose the lock screen, the home screen or both.
 
 ## Tech stack
@@ -27,8 +32,10 @@
 | v0.1.0  | Expo scaffold running on device    |
 | v0.2.0  | Kotlin renderer + in-app preview   |
 | v0.3.0  | Set wallpaper (lock / home / both) |
-| v0.4.0  | Daily auto-update                  |
-| v0.5.0  | Polish & onboarding                |
+| v0.3.1  | Sensor-safe 17-column layout       |
+| v0.4.0  | Months design + design picker      |
+| v0.5.0  | Daily auto-update                  |
+| v0.6.0  | Polish & onboarding                |
 | v1.0.0  | Play Store release                 |
 
 See [CONTEXT.md](CONTEXT.md) for design decisions.

@@ -10,6 +10,7 @@ object WallpaperApplier {
   fun apply(
     context: Context,
     target: WallpaperTarget,
+    design: WallpaperDesign,
     progress: YearProgress = YearProgress.today(),
   ) {
     val manager = WallpaperManager.getInstance(context)
@@ -17,7 +18,7 @@ object WallpaperApplier {
       throw WallpaperNotAllowedException()
     }
     val size = ScreenSize.of(context)
-    val bitmap = WallpaperRenderer.render(size.width, size.height, progress)
+    val bitmap = WallpaperRenderer.render(size.width, size.height, progress, design, DeviceCalendar.firstDayOfWeek())
     try {
       // When only the home screen is set, Android keeps the current lock wallpaper as it is.
       manager.setBitmap(bitmap, null, true, target.flags)
@@ -27,6 +28,7 @@ object WallpaperApplier {
 
     val settings = EngineSettings(context)
     settings.target = target
+    settings.design = design
     settings.lastAppliedDate = progress.isoDate()
   }
 }

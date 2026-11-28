@@ -1,24 +1,32 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { WallpaperTarget } from '../../modules/wallpaper-engine';
 import { colors } from '../theme/colors';
 
-const OPTIONS: { value: WallpaperTarget; label: string }[] = [
-  { value: 'lock', label: 'Lock screen' },
-  { value: 'home', label: 'Home screen' },
-  { value: 'both', label: 'Both' },
-];
+export type SegmentOption<T extends string> = { value: T; label: string };
 
-type Props = {
-  value: WallpaperTarget;
-  onChange: (value: WallpaperTarget) => void;
+type Props<T extends string> = {
+  options: SegmentOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
   disabled?: boolean;
+  accessibilityLabel?: string;
 };
 
-export function TargetPicker({ value, onChange, disabled }: Props) {
+/** A row of mutually exclusive options (radio group), used for the design and target pickers. */
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  disabled,
+  accessibilityLabel,
+}: Props<T>) {
   return (
-    <View style={styles.container} accessibilityRole="radiogroup">
-      {OPTIONS.map((option) => {
+    <View
+      style={styles.container}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={accessibilityLabel}
+    >
+      {options.map((option) => {
         const selected = option.value === value;
         return (
           <Pressable

@@ -1,4 +1,4 @@
-/** Palette taken from the reference wallpaper (References/image.png). */
+/** Palette taken from the reference wallpaper (References/image1.png). */
 export const colors = {
   background: '#000000',
   surface: '#121212',

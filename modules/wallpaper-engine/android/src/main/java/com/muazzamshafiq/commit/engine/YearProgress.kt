@@ -34,13 +34,25 @@ data class YearProgress(val year: Int, val dayOfYear: Int) {
     fun today(now: Calendar = Calendar.getInstance()): YearProgress =
       of(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH))
 
-    private fun monthLength(year: Int, month: Int): Int =
+    /** Days in [month] (1-based). */
+    fun monthLength(year: Int, month: Int): Int =
       DAYS_IN_MONTH[month - 1] + if (isLeapYear(year) && month == 2) 1 else 0
 
     private val DAYS_BEFORE_MONTH = intArrayOf(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)
     private val DAYS_IN_MONTH = intArrayOf(31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    private val SAKAMOTO_OFFSETS = intArrayOf(0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4)
 
     fun isLeapYear(year: Int): Boolean = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+
+    /**
+     * Weekday of a date, using java.util.Calendar's numbering: 1 = Sunday … 7 = Saturday.
+     * Pure arithmetic (Sakamoto's method), so it gives the same result on every device and in tests.
+     */
+    fun dayOfWeek(year: Int, month: Int, day: Int): Int {
+      val y = if (month < 3) year - 1 else year
+      val sundayBased = (y + y / 4 - y / 100 + y / 400 + SAKAMOTO_OFFSETS[month - 1] + day) % 7
+      return sundayBased + 1
+    }
 
     /** [month] is 1-based (1 = January). */
     fun of(year: Int, month: Int, day: Int): YearProgress {
