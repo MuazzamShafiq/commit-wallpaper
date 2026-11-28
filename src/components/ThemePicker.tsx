@@ -84,6 +84,7 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: 8,
+    alignItems: 'center',
   },
   heading: {
     color: colors.textMuted,
@@ -92,9 +93,11 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
+  // Centered, including a wrapped last line (e.g. "Carbon" on its own).
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 10,
   },
 });

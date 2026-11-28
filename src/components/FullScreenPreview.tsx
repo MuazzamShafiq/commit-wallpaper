@@ -305,7 +305,10 @@ const styles = StyleSheet.create({
     height: 44,
     flexGrow: 0,
   },
+  // Centered when the options fit; scrolls sideways when they don't.
   options: {
+    flexGrow: 1,
+    justifyContent: 'center',
     gap: 10,
     alignItems: 'center',
   },
