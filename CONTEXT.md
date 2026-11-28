@@ -397,11 +397,12 @@ Chosen to keep a full development history, show good practice on the user's prof
   the wallpaper hides or shows the controls.
 - **Pixel for pixel:** the render is the physical screen size, shown edge to edge in a Modal with translucent status
   and navigation bars, like a real lock screen.
-- **Layout rule:** Set wallpaper and ✕ sit in the top bar; the bottom switcher (Background / Texture / Color tabs + one
-  row of options) is short enough to stay **below the footer** (~76% of the height). The first version stacked the
-  button in the bottom panel and covered the footer.
-- **Design and target pickers in full screen too** (compact Year | Months and Lock screen | Home screen | Both), in
-  the empty top area reserved for the lock-screen clock; they end at ~22% of the height, above the grid (~28%).
-  The option lists live in `src/options.ts`, shared with the main screen.
+- **Layout rule:** nothing may cover the design. The bottom switcher (tabs + one row of options) stays **below the
+  footer** (~76% of the height); the first version stacked the Set button in the bottom panel and covered the footer.
+- **Top = where and apply:** the Lock screen | Home screen | Both picker with the Set wallpaper button attached below
+  it (same width) form one unit, at the user's request; ✕ sits in the top-left corner. They're in the empty top area
+  kept for the lock-screen clock and end at ~23% of the height, above the grid (~28%).
+- **Bottom = how it looks:** Design (Year / Months), Background, Texture and Color tabs. Option lists live in
+  `src/options.ts`, shared with the main screen.
 - **Icons** (expand, close) are drawn with views; no icon font dependency.
 - **Note:** the design called "Dots" in older sections of this file is now **Year**.

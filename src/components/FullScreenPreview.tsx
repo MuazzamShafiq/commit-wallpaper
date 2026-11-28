@@ -25,9 +25,10 @@ import { CloseIcon } from './Icons';
 import { SegmentedControl } from './SegmentedControl';
 import { Chip, Swatch, familyOf } from './ThemeOptions';
 
-type Tab = 'background' | 'texture' | 'accent';
+type Tab = 'design' | 'background' | 'texture' | 'accent';
 
 const TABS: { value: Tab; label: string }[] = [
+  { value: 'design', label: 'Design' },
   { value: 'background', label: 'Background' },
   { value: 'texture', label: 'Texture' },
   { value: 'accent', label: 'Color' },
@@ -116,43 +117,20 @@ export function FullScreenPreview({
 
       {controlsVisible && (
         <>
-          {/* Actions live at the top, so the bottom panel stays short and never covers the footer. */}
+          {/* Top: where to set it, and set it. One unit, in the empty area kept for the lock-screen clock. */}
           <View style={styles.topBar} pointerEvents="box-none">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close full-screen preview"
+              onPress={onClose}
+              style={styles.roundButton}
+              hitSlop={12}
+            >
+              <CloseIcon />
+            </Pressable>
             {rendering ? <ActivityIndicator color={colors.textPrimary} /> : <View />}
-            <View style={styles.actions}>
-              <Pressable
-                accessibilityRole="button"
-                disabled={applying}
-                onPress={onSetWallpaper}
-                style={({ pressed }) => [styles.setButton, (pressed || applying) && styles.pressed]}
-              >
-                {applying ? (
-                  <ActivityIndicator color={colors.textPrimary} size="small" />
-                ) : (
-                  <Text style={styles.setButtonText}>Set wallpaper</Text>
-                )}
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close full-screen preview"
-                onPress={onClose}
-                style={styles.roundButton}
-                hitSlop={12}
-              >
-                <CloseIcon />
-              </Pressable>
-            </View>
           </View>
-          {/* The top of the wallpaper is left empty for the lock-screen clock, so these cover nothing of the design. */}
-          <View style={styles.topPickers} pointerEvents="box-none">
-            <SegmentedControl
-              compact
-              accessibilityLabel="Design"
-              options={DESIGN_OPTIONS}
-              value={design}
-              onChange={onDesignChange}
-              disabled={applying}
-            />
+          <View style={styles.applyGroup}>
             <SegmentedControl
               compact
               accessibilityLabel="Where to set the wallpaper"
@@ -161,6 +139,18 @@ export function FullScreenPreview({
               onChange={onTargetChange}
               disabled={applying}
             />
+            <Pressable
+              accessibilityRole="button"
+              disabled={applying}
+              onPress={onSetWallpaper}
+              style={({ pressed }) => [styles.setButton, (pressed || applying) && styles.pressed]}
+            >
+              {applying ? (
+                <ActivityIndicator color={colors.textPrimary} size="small" />
+              ) : (
+                <Text style={styles.setButtonText}>Set wallpaper</Text>
+              )}
+            </Pressable>
           </View>
           {statusMessage && (
             <View style={styles.toast} pointerEvents="none">
@@ -191,6 +181,16 @@ export function FullScreenPreview({
               contentContainerStyle={styles.options}
               accessibilityRole="radiogroup"
             >
+              {tab === 'design' &&
+                DESIGN_OPTIONS.map((d) => (
+                  <Chip
+                    key={d.value}
+                    label={d.label}
+                    selected={d.value === design}
+                    disabled={applying}
+                    onPress={() => onDesignChange(d.value)}
+                  />
+                ))}
               {tab === 'background' &&
                 catalog.backgrounds.map((b) => (
                   <Swatch
@@ -246,23 +246,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  // Ends at ~22% of the screen height, above the first row of the grid (~28%).
-  topPickers: {
+  // Target picker with the Set button attached below it, same width. Ends at ~20% of the height,
+  // above the grid (~28%).
+  applyGroup: {
     position: 'absolute',
     top: 100,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-    gap: 8,
+    alignSelf: 'center',
+    alignItems: 'stretch',
+    gap: 6,
   },
   toast: {
     position: 'absolute',
-    top: 196,
+    top: 200,
     alignSelf: 'center',
     backgroundColor: 'rgba(0,0,0,0.7)',
     borderRadius: 12,
@@ -304,7 +299,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     color: colors.textMuted,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '500',
   },
   tabTextSelected: {
@@ -322,10 +317,8 @@ const styles = StyleSheet.create({
   },
   setButton: {
     backgroundColor: colors.accent,
-    borderRadius: 20,
-    height: 40,
-    minWidth: 130,
-    paddingHorizontal: 16,
+    borderRadius: 10,
+    height: 42,
     alignItems: 'center',
     justifyContent: 'center',
   },
