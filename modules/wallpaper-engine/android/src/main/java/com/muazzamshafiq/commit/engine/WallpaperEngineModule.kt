@@ -14,6 +14,9 @@ class RenderOptions : Record {
   @Field val year: Int? = null
   @Field val month: Int? = null
   @Field val day: Int? = null
+
+  /** "dots" or "months". Defaults to the saved design. */
+  @Field val design: String? = null
 }
 
 class SetWallpaperFailedException(cause: Throwable) :
@@ -33,33 +36,42 @@ class WallpaperEngineModule : Module() {
 
     Function("getSettings") {
       val settings = EngineSettings(context)
-      mapOf("target" to settings.target.id, "lastAppliedDate" to settings.lastAppliedDate)
+      mapOf(
+        "target" to settings.target.id,
+        "design" to settings.design.id,
+        "lastAppliedDate" to settings.lastAppliedDate,
+        "firstDayOfWeek" to DeviceCalendar.firstDayOfWeek(),
+      )
     }
 
-    AsyncFunction("setWallpaper") { targetId: String ->
+    AsyncFunction("setWallpaper") { targetId: String, designId: String ->
       val target = WallpaperTarget.fromId(targetId)
+      val design = WallpaperDesign.fromId(designId)
       val progress = YearProgress.today()
       try {
-        WallpaperApplier.apply(context, target, progress)
+        WallpaperApplier.apply(context, target, design, progress)
       } catch (e: Exception) {
         throw SetWallpaperFailedException(e)
       }
-      mapOf("target" to target.id, "appliedDate" to progress.isoDate())
+      mapOf("target" to target.id, "design" to design.id, "appliedDate" to progress.isoDate())
     }
 
     AsyncFunction("renderPreview") { options: RenderOptions ->
       val progress = progressFor(options)
+      val design = options.design?.let(WallpaperDesign::fromId) ?: EngineSettings(context).design
       val size = ScreenSize.of(context)
       val dir = File(context.cacheDir, "preview").apply { mkdirs() }
       dir.listFiles()?.forEach { it.delete() }
       // A unique name per render, so <Image> doesn't show a cached copy.
-      val file = File(dir, "preview-${System.currentTimeMillis()}.png")
-      WallpaperRenderer.renderToFile(file, size.width, size.height, progress)
+      val file = File(dir, "preview-${design.id}-${System.currentTimeMillis()}.png")
+      WallpaperRenderer.renderToFile(file, size.width, size.height, progress, design, DeviceCalendar.firstDayOfWeek())
       mapOf("uri" to "file://${file.absolutePath}", "width" to size.width, "height" to size.height)
     }
 
     // Dev tool: renders every day of a year for visual QA (see scripts/pull-renders.mjs).
-    AsyncFunction("renderYear") { year: Int ->
+    AsyncFunction("renderYear") { year: Int, designId: String ->
+      val design = WallpaperDesign.fromId(designId)
+      val firstDayOfWeek = DeviceCalendar.firstDayOfWeek()
       val size = ScreenSize.of(context)
       val dir = File(context.cacheDir, "renders/$year")
       dir.deleteRecursively()
@@ -67,7 +79,7 @@ class WallpaperEngineModule : Module() {
       val totalDays = YearProgress(year, 1).totalDays
       for (day in 1..totalDays) {
         val file = File(dir, "day-%03d.png".format(day))
-        WallpaperRenderer.renderToFile(file, size.width, size.height, YearProgress(year, day))
+        WallpaperRenderer.renderToFile(file, size.width, size.height, YearProgress(year, day), design, firstDayOfWeek)
       }
       mapOf("directory" to dir.absolutePath, "count" to totalDays, "width" to size.width, "height" to size.height)
     }
