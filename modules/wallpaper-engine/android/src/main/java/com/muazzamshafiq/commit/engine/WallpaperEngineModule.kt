@@ -1,6 +1,10 @@
 package com.muazzamshafiq.commit.engine
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
@@ -8,6 +12,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
 import java.io.File
+import java.util.TimeZone
 
 class RenderOptions : Record {
   /** Defaults to today when year, month and day aren't all given. */
@@ -39,6 +44,7 @@ class WallpaperEngineModule : Module() {
       mapOf(
         "target" to settings.target.id,
         "design" to settings.design.id,
+        "autoUpdate" to settings.autoUpdate,
         "lastAppliedDate" to settings.lastAppliedDate,
         "firstDayOfWeek" to DeviceCalendar.firstDayOfWeek(),
       )
@@ -53,7 +59,53 @@ class WallpaperEngineModule : Module() {
       } catch (e: Exception) {
         throw SetWallpaperFailedException(e)
       }
+      val settings = EngineSettings(context)
+      if (settings.autoUpdate) UpdateScheduler.scheduleNext(context)
+      val entry = UpdatePolicy.logEntry(
+        System.currentTimeMillis(),
+        TimeZone.getDefault(),
+        UpdateReason.MANUAL,
+        "set from app (${target.id}, ${design.id})",
+      )
+      settings.updateLog = UpdatePolicy.appendLog(settings.updateLog, entry)
       mapOf("target" to target.id, "design" to design.id, "appliedDate" to progress.isoDate())
+    }
+
+    Function("getAutoUpdateStatus") { autoUpdateStatus() }
+
+    AsyncFunction("setAutoUpdate") { enabled: Boolean ->
+      val settings = EngineSettings(context)
+      settings.autoUpdate = enabled
+      if (enabled && settings.lastAppliedDate != null) {
+        UpdateScheduler.scheduleNext(context)
+      } else {
+        UpdateScheduler.cancel(context)
+      }
+      autoUpdateStatus()
+    }
+
+    /** Android 14+: opens Settings › Alarms & reminders for this app. */
+    Function("openExactAlarmSettings") {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}"))
+          .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+      }
+    }
+
+    /** Called when the app opens: catches up a stale wallpaper and re-arms the alarm after a force stop. */
+    AsyncFunction("ensureUpToDate") {
+      DailyUpdater.run(context, UpdateReason.APP_OPEN)
+    }
+
+    // Dev tools for testing the midnight path without waiting for midnight.
+    AsyncFunction("runDailyUpdateNow") {
+      DailyUpdater.run(context, UpdateReason.MANUAL, force = true)
+    }
+
+    Function("debugMarkStale") {
+      val settings = EngineSettings(context)
+      if (settings.lastAppliedDate != null) settings.lastAppliedDate = "1970-01-01"
     }
 
     AsyncFunction("renderPreview") { options: RenderOptions ->
@@ -83,6 +135,19 @@ class WallpaperEngineModule : Module() {
       }
       mapOf("directory" to dir.absolutePath, "count" to totalDays, "width" to size.width, "height" to size.height)
     }
+  }
+
+  private fun autoUpdateStatus(): Map<String, Any?> {
+    val settings = EngineSettings(context)
+    return mapOf(
+      "enabled" to settings.autoUpdate,
+      "active" to (settings.autoUpdate && settings.lastAppliedDate != null),
+      "exactAlarmsAllowed" to UpdateScheduler.canScheduleExactAlarms(context),
+      "nextUpdateAt" to settings.nextUpdateAt?.toDouble(),
+      "lastAppliedDate" to settings.lastAppliedDate,
+      "lastCheck" to settings.lastCheck,
+      "log" to settings.updateLog,
+    )
   }
 
   private fun progressFor(options: RenderOptions): YearProgress {

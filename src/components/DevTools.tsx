@@ -1,34 +1,77 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type WallpaperDesign, renderYear } from '../../modules/wallpaper-engine';
+import {
+  type WallpaperDesign,
+  debugMarkStale,
+  renderYear,
+  runDailyUpdateNow,
+} from '../../modules/wallpaper-engine';
 import { colors } from '../theme/colors';
 
-/** Dev-only: renders every day of a year for visual QA (see scripts/pull-renders.mjs). */
-export function DevTools({ design }: { design: WallpaperDesign }) {
+type Props = {
+  design: WallpaperDesign;
+  /** Newest first. */
+  log: string[];
+  lastCheck: string | null;
+  /** Called after an action that changes the auto-update status. */
+  onChanged: () => void;
+};
+
+/** Dev-only: visual QA renders and tools for testing the midnight update without waiting for midnight. */
+export function DevTools({ design, log, lastCheck, onChanged }: Props) {
   const [status, setStatus] = useState<string | null>(null);
 
-  async function renderAllDays(year: number) {
-    setStatus(`Rendering ${year} (${design})…`);
+  async function run(label: string, action: () => Promise<string>) {
+    setStatus(`${label}…`);
     try {
-      const result = await renderYear(year, design);
-      setStatus(`Rendered ${result.count} days of ${year} (${design})`);
+      setStatus(`${label}: ${await action()}`);
     } catch (e) {
-      setStatus(`Failed: ${String(e)}`);
+      setStatus(`${label} failed: ${String(e)}`);
     }
+    onChanged();
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Dev: render every day for QA</Text>
+      <Text style={styles.label}>Dev tools</Text>
       <View style={styles.row}>
         {[new Date().getFullYear(), 2028].map((year) => (
-          <Pressable key={year} style={styles.button} onPress={() => renderAllDays(year)}>
+          <Pressable
+            key={year}
+            style={styles.button}
+            onPress={() =>
+              run(`Render ${year} (${design})`, async () => {
+                const result = await renderYear(year, design);
+                return `${result.count} days`;
+              })
+            }
+          >
             <Text style={styles.buttonText}>{year}</Text>
           </Pressable>
         ))}
+        <Pressable style={styles.button} onPress={() => run('Midnight update', runDailyUpdateNow)}>
+          <Text style={styles.buttonText}>Run update</Text>
+        </Pressable>
+        <Pressable
+          style={styles.button}
+          onPress={() =>
+            run('Mark stale', async () => {
+              debugMarkStale();
+              return 'done';
+            })
+          }
+        >
+          <Text style={styles.buttonText}>Mark stale</Text>
+        </Pressable>
       </View>
       {status && <Text style={styles.label}>{status}</Text>}
+      {lastCheck && <Text style={styles.log}>Last check: {lastCheck}</Text>}
+      {log.slice(0, 4).map((entry) => (
+        <Text key={entry} style={styles.log}>
+          {entry}
+        </Text>
+      ))}
     </View>
   );
 }
@@ -36,21 +79,26 @@ export function DevTools({ design }: { design: WallpaperDesign }) {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
   },
   row: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
   },
   label: {
     color: colors.textMuted,
     fontSize: 11,
   },
+  log: {
+    color: colors.textMuted,
+    fontSize: 10,
+    fontFamily: 'monospace',
+  },
   button: {
     borderColor: colors.dotFuture,
     borderWidth: 1,
     borderRadius: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 4,
   },
   buttonText: {

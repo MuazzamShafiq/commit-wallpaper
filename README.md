@@ -17,7 +17,8 @@ Two designs to choose from:
 - Past days in soft white, today in red, future days dimmed
 - A footer shows how much of the year is left: `33 days left · 90% complete`
 - Laid out to stay clear of the lock-screen clock, charging info and in-display fingerprint sensors
-- Updates automatically after midnight. You choose the lock screen, the home screen or both.
+- Updates itself every night just after midnight, even when the app is closed or the phone restarted
+- You choose the lock screen, the home screen or both
 
 ## Tech stack
 

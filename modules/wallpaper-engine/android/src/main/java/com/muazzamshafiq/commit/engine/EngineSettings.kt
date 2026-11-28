@@ -19,10 +19,34 @@ class EngineSettings(context: Context) {
     get() = prefs.getString(KEY_LAST_APPLIED, null)
     set(value) = prefs.edit().putString(KEY_LAST_APPLIED, value).apply()
 
+  /** Daily updates are on by default; they start once the wallpaper has been set from the app. */
+  var autoUpdate: Boolean
+    get() = prefs.getBoolean(KEY_AUTO_UPDATE, true)
+    set(value) = prefs.edit().putBoolean(KEY_AUTO_UPDATE, value).apply()
+
+  /** When the next midnight alarm is due (epoch millis), or null if none is scheduled. */
+  var nextUpdateAt: Long?
+    get() = prefs.getLong(KEY_NEXT_UPDATE, -1L).takeIf { it >= 0 }
+    set(value) = prefs.edit().putLong(KEY_NEXT_UPDATE, value ?: -1L).apply()
+
+  /** The most recent run of any kind, including quiet ones that aren't logged (e.g. hourly checks). */
+  var lastCheck: String?
+    get() = prefs.getString(KEY_LAST_CHECK, null)
+    set(value) = prefs.edit().putString(KEY_LAST_CHECK, value).apply()
+
+  /** Newest first. */
+  var updateLog: List<String>
+    get() = prefs.getString(KEY_LOG, null)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList()
+    set(value) = prefs.edit().putString(KEY_LOG, value.joinToString("\n")).apply()
+
   private companion object {
     const val PREFS_NAME = "commit_engine"
     const val KEY_TARGET = "target"
     const val KEY_DESIGN = "design"
     const val KEY_LAST_APPLIED = "last_applied_date"
+    const val KEY_AUTO_UPDATE = "auto_update"
+    const val KEY_NEXT_UPDATE = "next_update_at"
+    const val KEY_LOG = "update_log"
+    const val KEY_LAST_CHECK = "last_check"
   }
 }

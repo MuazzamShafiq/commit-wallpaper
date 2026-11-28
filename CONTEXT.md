@@ -330,3 +330,31 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Month names are English** for now (the whole UI is English); localizing them comes later.
 - **The chosen design is saved** in SharedPreferences (`design`) when the wallpaper is set, so the v0.5.0 background
   job redraws the same design.
+
+## 17. Daily auto-update (v0.5.0)
+
+- **Why not a plain alarm:** Android's inexact alarms can be deferred by up to 75% of the time until they're due. An
+  alarm set at 6 pm for midnight could fire around 4:30 am. So there are three layers:
+  1. **Exact alarm at 00:00:05** local time (`setExactAndAllowWhileIdle`, fires even in Doze). It needs
+     `SCHEDULE_EXACT_ALARM`: granted automatically on Android 12–13; on 14+ the user allows "Alarms & reminders"
+     (the app shows a link). Without it, it falls back to `setAndAllowWhileIdle` (may be late).
+  2. **Re-arm on system events** (`SystemEventsReceiver`): boot, app update, time set, time-zone change, locale change
+     (forces a redraw of the Months design, because the week start can change), exact-alarm permission change.
+  3. **Safety nets:** an hourly persisted `JobScheduler` catch-up job, plus a check on every app open (which also
+     re-arms after a force stop, since force stop clears alarms and jobs).
+- **Every run re-arms tomorrow's alarm.** Logic: `UpdatePolicy` (pure, tested: next midnight including DST, the
+  decision, log trimming) → `DailyUpdater` → `WallpaperApplier`.
+- **Settings:** `autoUpdate` (on by default; active only after the first manual Set wallpaper), `nextUpdateAt`,
+  `lastCheck` (every run, including quiet hourly checks), `updateLog` (last 30 runs, newest first; hourly checks and
+  app opens that find nothing to do aren't logged).
+- **Security:** the alarm receiver isn't exported; the system-events receiver is exported but only listens to protected
+  system broadcasts; the job service is protected by `BIND_JOB_SERVICE`.
+- **Verified on the S20 FE (2026-11-28):** exact alarm armed for 2026-11-29 00:00:05 (`window=0`,
+  `exactAllowReason=permission`); the hourly job is registered and persisted; a **cold background update** (reinstall
+  with a stale date, so the app-updated receiver ran in a fresh process with no UI or JS) rendered and set the
+  wallpaper and re-armed the alarm.
+- **Test limitation:** `cmd jobscheduler run -f` doesn't start this periodic job from a killed process right after
+  it has run. That's a quirk of the test command; natural hourly runs show up in `lastCheck`.
+- **Still to verify:** the first real midnight (night of Nov 28–29), and a phone restart (expect `boot · …` in the log).
+- **Later (v0.6.0):** Samsung "Sleeping apps" / battery optimization hint. **Launch check:** Play policy for
+  `SCHEDULE_EXACT_ALARM` (not the restricted `USE_EXACT_ALARM`).
