@@ -17,7 +17,7 @@ object WallpaperRenderer {
     design: WallpaperDesign,
     firstDayOfWeek: Int,
   ): WallpaperLayout = when (design) {
-    WallpaperDesign.DOTS -> LayoutCalculator.compute(width, height, progress)
+    WallpaperDesign.YEAR -> LayoutCalculator.compute(width, height, progress)
     WallpaperDesign.MONTHS -> MonthsLayoutCalculator.compute(width, height, progress, firstDayOfWeek)
   }
 

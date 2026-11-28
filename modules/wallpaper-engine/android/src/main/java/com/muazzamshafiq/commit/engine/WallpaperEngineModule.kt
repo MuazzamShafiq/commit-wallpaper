@@ -20,7 +20,7 @@ class RenderOptions : Record {
   @Field val month: Int? = null
   @Field val day: Int? = null
 
-  /** "dots" or "months". Defaults to the saved design. */
+  /** "year" or "months". Defaults to the saved design. */
   @Field val design: String? = null
 
   /** Theme ids; each defaults to the saved theme's value. */

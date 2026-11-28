@@ -27,8 +27,8 @@ export type RenderedYear = ScreenSize & { directory: string; count: number };
 
 export type WallpaperTarget = 'lock' | 'home' | 'both';
 
-/** 'dots': one grid for the whole year. 'months': twelve mini month calendars. */
-export type WallpaperDesign = 'dots' | 'months';
+/** 'year': the whole year in one grid. 'months': twelve mini month calendars. */
+export type WallpaperDesign = 'year' | 'months';
 
 export type EngineSettings = ThemeChoice & {
   target: WallpaperTarget;

@@ -9,9 +9,9 @@ every day of the year: the days you've lived are filled in, and the days ahead a
 
 Two designs to choose from:
 
-| Dots                                                                                                                 | Months                                                                                                           |
+| Year                                                                                                                 | Months                                                                                                           |
 | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| <img src="References/image1.png" alt="Reference for the Dots design: a 365-dot year progress wallpaper" width="220"> | <img src="References/image2.png" alt="Reference for the Months design: twelve mini month calendars" width="220"> |
+| <img src="References/image1.png" alt="Reference for the Year design: a 365-dot year progress wallpaper" width="220"> | <img src="References/image2.png" alt="Reference for the Months design: twelve mini month calendars" width="220"> |
 | One grid of 365 dots (366 in leap years)                                                                             | Twelve mini calendars; the week starts by your region                                                            |
 
 - **Themes:** 10 backgrounds (5 dark, 5 light), 5 textures and 8 colors for today. Past days stay neutral, and every combination passes contrast checks
