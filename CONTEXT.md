@@ -121,6 +121,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **No GitHub project board.** The user found it not useful enough; issues, milestones and PRs are enough. |
 | 2026-11-28 | **The footer handles the last days:** "1 day left" (singular) on Dec 30, "Last day · 100% complete" on Dec 31. |
 | 2026-11-28 | **Design change after seeing it on the lock screen:** past days in **soft white** `#E6E6E6` (pure white is harsh on AMOLED at night), only today in red; grid **enlarged 1.45×** (option C of 4 mockups shown on the phone). |
+| 2026-11-28 | **Footer clear of the fingerprint sensor:** the footer sat on the S20 FE's in-display sensor. Below the sensor there's no room, so we switched to a **17-column grid** (option C of 3 mockups: A = footer above the grid, B = smaller 15-column grid), with grid and footer **centered in a safe band from 23.3% to 86% of the height**. |
 
 ## 7. Open questions
 
@@ -248,8 +249,9 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **One branch per issue or feature**, e.g. `feat/kotlin-renderer` or `fix/midnight-timezone`. `main` must always work.
 - **Conventional Commits:** `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `ci:`.
   Small commits that each do one thing.
-- **Pull requests:** Claude opens them with a description and `Closes #N`. **The user reviews and merges them on GitHub**
-  (good practice, and it's the user's own activity on the profile).
+- **Pull requests:** Claude opens them with a description and `Closes #N`. The user reviewed and merged #5 and #10 on GitHub
+  to learn the flow. **Since 2026-11-28 Claude merges (merge commit, after CI passes), but only after asking the user
+  each time.** If `main` moved, the branch is updated first (`gh pr update-branch`) and CI re-runs.
 - **Branch protection on `main`:** changes come in only through PRs, and CI must pass.
 - **GitHub Actions CI:** typecheck, lint and Kotlin unit tests on every PR. Later, build the APK
   and attach it to releases.
@@ -273,8 +275,15 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Measured from the reference:** 15 columns; dot spacing = 0.569 × width / 14; dot diameter = 0.71 × spacing;
   today's dot 1.15× larger and brighter; grid centered at 55.2% of the height; footer 1.7 spacings below the last row;
   text size 0.037 × width.
-- **Enlarged 1.45× (design change, #15):** dot spacing = 0.825 × width / 14, height cap 62% of the screen. On 1080×2400 the
-  grid spans about 84% of the width, starts at 23% of the height, and the footer ends at about 91%.
+- **Enlarged 1.45× (design change, #15):** dot spacing = 0.825 × width / 14 (15 columns), so the grid spanned 84% of the width
+  but ran down to 87% of the height, onto the fingerprint sensor.
+- **17 columns + safe band (#17, current):** 17 columns × 22 rows (last row: 8 dots, or 9 in leap years), dot spacing =
+  0.825 × width / 16. Grid and footer are **one block, centered in a safe band** from 23.3% (below the lock-screen clock)
+  to 86% (above the fingerprint sensor). If the band is too short, the dots shrink to fit. On 1080×2400: 40 px dots,
+  grid 86% wide, top at about 27%, footer at about 81%.
+- **S20 FE fingerprint sensor:** `/sys/class/fingerprint/fingerprint/position` = `11.41,0.00,9.10,9.10,14.80,…` (mm):
+  center 11.41 mm from the bottom, 9.1 mm sensor, 14.8 mm touch area. At 406 dpi (16 px/mm): touch area y = 2099–2336 of
+  2400 (87.5–97.3%). Pixel and most other phones with an in-display sensor also put it in the bottom ~12%.
 - **Colors:** past `#E6E6E6` (soft white; was `#C8423A` red in the original reference), today `#FF4D42`, future `#242424`, muted text `#7A7A7A`, background `#000000`.
 - **Layout math is pure Kotlin** (no Android imports), so it's unit-tested on the JVM and in CI.
 - **QA:** all of 2026 (365 days) and 2028 (366 days) rendered on the S20 FE and checked against the reference.

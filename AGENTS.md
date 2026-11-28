@@ -29,7 +29,7 @@ Run lint and typecheck before declaring any task done.
 - Android-only for now. Package ID `com.muazzamshafiq.commit` must never change.
 - Single-screen app; no navigation library yet. App code lives in `src/`.
 - The wallpaper is drawn by native Kotlin code in a local Expo module, not in JS, so the midnight job runs without the JS runtime.
-- Git: GitHub Flow. One branch per issue, Conventional Commits, PRs reviewed and merged by the owner.
+- Git: GitHub Flow. One branch per issue, Conventional Commits, PRs merged with a merge commit by the agent, only after the owner approves each merge.
 
 ## Building with EAS
 
