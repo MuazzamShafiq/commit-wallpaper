@@ -10,7 +10,6 @@
     "platforms": ["android"],
     "android": {
       "package": "com.muazzamshafiq.commit",
-      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",
