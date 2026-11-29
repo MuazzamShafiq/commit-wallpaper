@@ -2,7 +2,7 @@
   "expo": {
     "name": "Commit",
     "slug": "commit",
-    "version": "0.1.0",
+    "version": "0.7.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -10,7 +10,6 @@
     "platforms": ["android"],
     "android": {
       "package": "com.muazzamshafiq.commit",
-      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -18,6 +17,12 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f7407215-f843-41ff-bae6-6c2d38a88587"
+      }
+    },
+    "owner": "muazzamhere"
   }
 }
