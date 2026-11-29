@@ -17,6 +17,8 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+# EAS credentials backup (keystore passwords): keep outside the repo
+credentials.json
 
 # Metro
 .metro-health-check*
