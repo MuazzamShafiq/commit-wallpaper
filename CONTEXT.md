@@ -130,6 +130,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Full-screen preview:** tap the preview (or its expand icon). It shows the wallpaper pixel for pixel, with a quick Background / Texture / Color switcher and a Set wallpaper button. The lock-screen guide overlay was skipped, because OEM layouts differ. |
 | 2026-11-29 | **Release builds on EAS (cloud)** under the personal Expo account `muazzamhere`; EAS holds the upload keystore. Local `eas build --local` doesn't run on Windows. |
 | 2026-11-29 | **App icon: concept A, "Year grid"** (of 4 mockups): a 5×5 grid filled to today's red dot. |
+| 2026-11-30 | **Layout controls instead of one layout for every phone (#43):** clocks, charging info and fingerprint sensors sit in different places on each phone, so the user can adjust **Size** (80–115%, 5% steps, grows from the top) and **Position** (±12% of the height, 1% steps) in a 4th **Layout** tab, with Reset. The defaults are unchanged. #42 becomes a check that the defaults and limits work on popular screens. |
 | 2026-11-28 | **Editor layout for the main screen** (option A of three, approved from on-phone mockups): big preview, Year / Months, one Background / Texture / Color switcher shared with full screen, Set wallpaper → dialog; daily-update settings behind ⚙. Replaces the long scrolling list. |
 
 ## 7. Open questions
@@ -451,3 +452,22 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Installing over the dev build:** the dev build is signed with the debug key and EAS builds with the upload key,
   so Android refuses to install one over the other. Uninstall first (this clears the app's saved settings).
 - **Build commands:** `npx eas-cli@latest build -p android --profile preview` (APK) or `--profile production` (AAB).
+
+## 22. Layout controls (v0.7.0, #43)
+
+- **Why:** one fixed layout can't clear every phone's clock, charging info and fingerprint sensor (the S20 FE values
+  in §14 don't carry over), so the user adjusts it.
+- **Model:** `LayoutAdjust(sizePercent, offsetPercent)` in Kotlin, applied on top of each design's default layout by
+  `LayoutAdjust.place()`. Size scales the dot spacing, footer text and (Months) month names, **growing from the top**,
+  so the approved first row stays put. Position moves the whole block by a share of the screen height.
+- **Limits:** size 80–115% (step 5), position −12…+12% (step 1); out-of-range values are clamped. Whatever the
+  setting, everything stays between **6% and 94%** of the height and within **90% of the width**; a block pushed
+  past the bottom slides back up, and one too tall shrinks to fit. Unit tests (`LayoutAdjustTest`) check every
+  size × position on six screen sizes for both designs, and that the defaults are pixel-identical to before.
+- **Saved** with the theme in `EngineSettings` (`layout_size`, `layout_offset`) when the wallpaper is set, so the
+  midnight update draws the same layout. The limits reach JS through `getThemeCatalog().layout`, so the steppers and
+  the renderer share one source.
+- **UI:** a 4th **Layout** tab in `ThemeSwitcher` (main screen and full screen): Size − / + and Position ↑ / ↓
+  steppers with the value between them, and Reset (off while at the defaults). Steppers rather than a slider: precise,
+  easy to get back to a value, and no new native dependency. The preview render waits 120 ms after the last change,
+  so quick taps render once.
