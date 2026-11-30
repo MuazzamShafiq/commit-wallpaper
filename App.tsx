@@ -13,6 +13,7 @@ import { useInsets } from './src/insets';
 
 import {
   type AutoUpdateStatus,
+  type LayoutChoice,
   type RenderedImage,
   type ThemeChoice,
   type WallpaperDesign,
@@ -38,12 +39,18 @@ import { WallpaperPreview } from './src/components/WallpaperPreview';
 import { DESIGN_OPTIONS } from './src/options';
 import { colors } from './src/theme/colors';
 
+/**
+ * Wait this long after the last change before rendering, so tapping a stepper several times in a row
+ * renders once instead of queuing overlapping full-screen renders.
+ */
+const RENDER_DELAY_MS = 120;
+
 export default function App() {
   return <Editor />;
 }
 
 /**
- * The editor: a big preview, Year | Months, one Background / Texture / Color switcher and the Set
+ * The editor: a big preview, Year | Months, one Background / Texture / Color / Layout switcher and the Set
  * wallpaper button, all on one screen. Rarely changed settings live behind ⚙.
  */
 function Editor() {
@@ -60,6 +67,7 @@ function Editor() {
     texture: saved.texture,
     accent: saved.accent,
   });
+  const [layout, setLayout] = useState<LayoutChoice>({ size: saved.size, offset: saved.offset });
   const [textureSamples, setTextureSamples] = useState<Record<string, string>>({});
   const [applying, setApplying] = useState(false);
   const [rendering, setRendering] = useState(false);
@@ -85,19 +93,22 @@ function Editor() {
     return () => subscription.remove();
   }, [refreshAutoUpdate]);
 
-  // Re-render the preview whenever the design or theme changes; ignore results from an older choice.
+  // Re-render the preview whenever the design, theme or layout changes; ignore results from an older choice.
   useEffect(() => {
     let current = true;
     setPreviewError(null);
     setRendering(true);
-    renderPreview({ design, ...theme })
-      .then((image) => current && setPreview(image))
-      .catch((e: unknown) => current && setPreviewError(String(e)))
-      .finally(() => current && setRendering(false));
+    const timer = setTimeout(() => {
+      renderPreview({ design, ...theme, ...layout })
+        .then((image) => current && setPreview(image))
+        .catch((e: unknown) => current && setPreviewError(String(e)))
+        .finally(() => current && setRendering(false));
+    }, RENDER_DELAY_MS);
     return () => {
       current = false;
+      clearTimeout(timer);
     };
-  }, [design, theme]);
+  }, [design, theme, layout]);
 
   // Texture tiles show the chosen background.
   useEffect(() => {
@@ -115,7 +126,7 @@ function Editor() {
     setApplying(true);
     setError(null);
     try {
-      await setWallpaper({ target, design, ...theme });
+      await setWallpaper({ target, design, ...theme, ...layout });
       return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -180,6 +191,8 @@ function Editor() {
           catalog={catalog}
           theme={theme}
           onChange={setTheme}
+          layout={layout}
+          onLayoutChange={setLayout}
           textureSamples={textureSamples}
           disabled={applying}
         />
@@ -214,6 +227,7 @@ function Editor() {
           <DevTools
             design={design}
             theme={theme}
+            layout={layout}
             log={autoUpdate.log}
             lastCheck={autoUpdate.lastCheck}
             onChanged={refreshAutoUpdate}
@@ -228,6 +242,8 @@ function Editor() {
         catalog={catalog}
         theme={theme}
         onThemeChange={setTheme}
+        layout={layout}
+        onLayoutChange={setLayout}
         textureSamples={textureSamples}
         design={design}
         onDesignChange={setDesign}
