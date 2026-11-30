@@ -131,6 +131,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-29 | **Release builds on EAS (cloud)** under the personal Expo account `muazzamhere`; EAS holds the upload keystore. Local `eas build --local` doesn't run on Windows. |
 | 2026-11-29 | **App icon: concept A, "Year grid"** (of 4 mockups): a 5×5 grid filled to today's red dot. |
 | 2026-11-30 | **Layout controls instead of one layout for every phone (#43):** clocks, charging info and fingerprint sensors sit in different places on each phone, so the user can adjust **Size** (80–115%, 5% steps, grows from the top) and **Position** (±12% of the height, 1% steps) in a 4th **Layout** tab, with Reset. The defaults are unchanged. |
+| 2026-11-30 | **Option to hide the footer (#51)** for a dots-only look; it also helps on home screens. A Footer switch in the Layout tab, on by default. Hiding it doesn't move the dots. |
 | 2026-11-30 | **#42 closed without merging its tooling:** the phone mockups and a real Pixel check (§23) were the input for the layout controls. The findings are kept here; the Pixel small-clock tip goes into onboarding (#44). |
 | 2026-11-28 | **Editor layout for the main screen** (option A of three, approved from on-phone mockups): big preview, Year / Months, one Background / Texture / Color switcher shared with full screen, Set wallpaper → dialog; daily-update settings behind ⚙. Replaces the long scrolling list. |
 
@@ -479,6 +480,10 @@ Chosen to keep a full development history, show good practice on the user's prof
   steppers with the value between them, and Reset (off while at the defaults). Steppers rather than a slider: precise,
   easy to get back to a value, and no new native dependency. The preview render waits 120 ms after the last change,
   so quick taps render once.
+- **Hide the footer (#51):** `LayoutAdjust.showFooter` (saved as `layout_footer`, on by default). The renderer just
+  skips drawing it; the footer's space is kept, so the dots stay exactly where they were. A **Footer** switch sits in
+  the Layout tab between Position and Reset, and Reset turns it back on. The Layout row scrolls on screens too narrow
+  for all four controls (about 360 dp), like the option rows.
 
 ## 23. Popular phones and the Pixel clock (v0.7.0, #42)
 
