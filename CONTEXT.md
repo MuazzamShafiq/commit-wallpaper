@@ -130,7 +130,8 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Full-screen preview:** tap the preview (or its expand icon). It shows the wallpaper pixel for pixel, with a quick Background / Texture / Color switcher and a Set wallpaper button. The lock-screen guide overlay was skipped, because OEM layouts differ. |
 | 2026-11-29 | **Release builds on EAS (cloud)** under the personal Expo account `muazzamhere`; EAS holds the upload keystore. Local `eas build --local` doesn't run on Windows. |
 | 2026-11-29 | **App icon: concept A, "Year grid"** (of 4 mockups): a 5×5 grid filled to today's red dot. |
-| 2026-11-30 | **Layout controls instead of one layout for every phone (#43):** clocks, charging info and fingerprint sensors sit in different places on each phone, so the user can adjust **Size** (80–115%, 5% steps, grows from the top) and **Position** (±12% of the height, 1% steps) in a 4th **Layout** tab, with Reset. The defaults are unchanged. #42 becomes a check that the defaults and limits work on popular screens. |
+| 2026-11-30 | **Layout controls instead of one layout for every phone (#43):** clocks, charging info and fingerprint sensors sit in different places on each phone, so the user can adjust **Size** (80–115%, 5% steps, grows from the top) and **Position** (±12% of the height, 1% steps) in a 4th **Layout** tab, with Reset. The defaults are unchanged. |
+| 2026-11-30 | **#42 closed without merging its tooling:** the phone mockups and a real Pixel check (§23) were the input for the layout controls. The findings are kept here; the Pixel small-clock tip goes into onboarding (#44). |
 | 2026-11-28 | **Editor layout for the main screen** (option A of three, approved from on-phone mockups): big preview, Year / Months, one Background / Texture / Color switcher shared with full screen, Set wallpaper → dialog; daily-update settings behind ⚙. Replaces the long scrolling list. |
 
 ## 7. Open questions
@@ -282,6 +283,13 @@ Chosen to keep a full development history, show good practice on the user's prof
   cd android && ./gradlew app:installDebug -PreactNativeArchitectures=arm64-v8a
   adb reverse tcp:8081 tcp:8081 && npx expo start --dev-client
   ```
+- **Installing on the S20 FE: use `adb install --user 0`.** The phone has a Secure Folder (user 150) that adb can't
+  reach. A plain install tries every user and drops the connection (seen over USB and Wi-Fi on 2026-11-30).
+- **Wireless debugging** works when the USB link is flaky: `adb pair <ip>:<pair-port> <code>`, then
+  `adb connect <ip>:<port>`. `adb mdns services` lists stale addresses on this network; use the one that accepts TCP.
+- **Emulator (Pixel_9_Pro_XL_API_35, x86_64):** its AVD asks for 15.5 GB of RAM, so start it with
+  `emulator -avd Pixel_9_Pro_XL_API_35 -memory 4096`, and build for it with `-PreactNativeArchitectures=x86_64`
+  (the phone builds are arm64-only). Build before booting it to keep memory free.
 - **Percent rule:** the percentage is floored (Nov 28 = day 332 → 90%), so 100% only shows on Dec 31.
 
 ## 14. Renderer notes (v0.2.0)
@@ -471,3 +479,25 @@ Chosen to keep a full development history, show good practice on the user's prof
   steppers with the value between them, and Reset (off while at the defaults). Steppers rather than a slider: precise,
   easy to get back to a value, and no new native dependency. The preview render waits 120 ms after the last change,
   so quick taps render once.
+
+## 23. Popular phones and the Pixel clock (v0.7.0, #42)
+
+On 2026-11-30 the wallpaper was rendered at 10 popular phones' resolutions (Galaxy S20 FE, S24, A55, A05 720p,
+Z Fold6 cover and inner, Pixel 9, Pixel 9 Pro XL, Redmi Note 13, Xperia 10 VI) with approximate lock and home screens
+drawn on top, and checked on a real Pixel lock screen (Pixel 9 Pro XL emulator, Android 15). The render and mockup
+tooling was throwaway and wasn't merged; the layout controls (§22) are the answer to what it found.
+
+- **Samsung and Redmi lock screens are clear** with the default layout.
+- **Home screens:** on a full home page, icons cover the grid on every phone (the home-screen variant idea in §5).
+- **Pixel's double-line ("large") clock** sits in the middle third of the lock screen (about 34–65% of the height),
+  right over the grid, whenever there are no notifications. Moving or shrinking the grid can't avoid it. With
+  notifications the clock shrinks to the top-left (ends ~21%) and the cards cover the top rows, like on any phone.
+  **Turning it off** gives a clean result (clock ends ~20%, grid below it): Settings → Display → Lock screen →
+  Double-line clock (`lockscreen_use_double_line_clock = 0`), or Wallpaper & style → Clock size → Small on newer
+  Pixels. Onboarding should tell Pixel users this (#44).
+- **Stock Android zooms the wallpaper ~10%** at rest (`config_wallpaperMaxScale`), relaxing to 100% when the shade
+  opens. Nothing is cut off, but the grid looks ~85% wide instead of 78%. Samsung doesn't zoom.
+- **The Pixel lock screen dims the wallpaper**, so past days look grey there.
+- **Galaxy Z Fold6 inner screen (1856×2160):** the footer text follows the width, but the grid is limited by the
+  height, so the text is about twice the dot size and wider than the grid. To fix (#49): cap the text size by the dot size.
+- The adaptive icon (#39) renders correctly in the Pixel launcher dock.
