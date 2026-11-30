@@ -9,16 +9,36 @@ export type RenderOptions = {
   day?: number;
   /** Which design to render. Defaults to the saved design. */
   design?: WallpaperDesign;
-} & Partial<ThemeChoice>;
+} & Partial<ThemeChoice> &
+  Partial<LayoutChoice>;
 
 /** A theme: background, texture and accent ids (see getThemeCatalog). Each defaults to the saved value. */
 export type ThemeChoice = { background: string; texture: string; accent: string };
+
+/**
+ * Size and position of the dots and footer. `size` is a percent of the default size (it grows from
+ * the top); `offset` moves everything down by that percent of the screen height (negative: up).
+ */
+export type LayoutChoice = { size: number; offset: number };
+
+/** The range and step of each layout control; the renderer clamps anything outside it. */
+export type LayoutLimits = {
+  defaultSize: number;
+  minSize: number;
+  maxSize: number;
+  sizeStep: number;
+  defaultOffset: number;
+  minOffset: number;
+  maxOffset: number;
+  offsetStep: number;
+};
 
 export type ThemeCatalog = {
   backgrounds: { id: string; label: string; family: 'dark' | 'light'; color: string }[];
   textures: { id: string; label: string }[];
   /** Each accent has a shade for dark backgrounds and one for light backgrounds. */
   accents: { id: string; label: string; onDark: string; onLight: string }[];
+  layout: LayoutLimits;
 };
 
 export type RenderedImage = ScreenSize & { uri: string };
@@ -30,16 +50,17 @@ export type WallpaperTarget = 'lock' | 'home' | 'both';
 /** 'year': the whole year in one grid. 'months': twelve mini month calendars. */
 export type WallpaperDesign = 'year' | 'months';
 
-export type EngineSettings = ThemeChoice & {
-  target: WallpaperTarget;
-  design: WallpaperDesign;
-  /** Daily midnight updates (on by default; they start after the first Set wallpaper). */
-  autoUpdate: boolean;
-  /** First day of the week in the device's region: 1 = Sunday … 7 = Saturday. */
-  firstDayOfWeek: number;
-  /** yyyy-MM-dd of the last successful update, or null if never applied. */
-  lastAppliedDate: string | null;
-};
+export type EngineSettings = ThemeChoice &
+  LayoutChoice & {
+    target: WallpaperTarget;
+    design: WallpaperDesign;
+    /** Daily midnight updates (on by default; they start after the first Set wallpaper). */
+    autoUpdate: boolean;
+    /** First day of the week in the device's region: 1 = Sunday … 7 = Saturday. */
+    firstDayOfWeek: number;
+    /** yyyy-MM-dd of the last successful update, or null if never applied. */
+    lastAppliedDate: string | null;
+  };
 
 export type AppliedWallpaper = {
   target: WallpaperTarget;
@@ -65,10 +86,11 @@ export type AutoUpdateStatus = {
 /** Result of a daily-update run: 'updated', 'up-to-date', 'disabled', 'never-set' or 'failed: …'. */
 export type UpdateResult = string;
 
-export type SetWallpaperOptions = ThemeChoice & {
-  target: WallpaperTarget;
-  design: WallpaperDesign;
-};
+export type SetWallpaperOptions = ThemeChoice &
+  LayoutChoice & {
+    target: WallpaperTarget;
+    design: WallpaperDesign;
+  };
 
 type WallpaperEngineNativeModule = {
   getScreenSize(): ScreenSize;
@@ -94,12 +116,12 @@ export function getScreenSize(): ScreenSize {
   return WallpaperEngine.getScreenSize();
 }
 
-/** Saved target, design, theme and last update date (stored natively for the background job). */
+/** Saved target, design, theme, layout and last update date (stored natively for the background job). */
 export function getSettings(): EngineSettings {
   return WallpaperEngine.getSettings();
 }
 
-/** Renders today's wallpaper with the chosen design and theme and applies it to the lock screen, home screen or both. */
+/** Renders today's wallpaper with the chosen design, theme and layout and applies it to the lock screen, home screen or both. */
 export function setWallpaper(options: SetWallpaperOptions): Promise<AppliedWallpaper> {
   return WallpaperEngine.setWallpaper(options);
 }
@@ -114,7 +136,7 @@ export function renderTextureSamples(backgroundId: string): Promise<Record<strin
   return WallpaperEngine.renderTextureSamples(backgroundId);
 }
 
-/** Every background, texture and accent, with the colors the renderer uses. */
+/** Every background, texture and accent, with the colors the renderer uses, and the layout limits. */
 export function getThemeCatalog(): ThemeCatalog {
   return WallpaperEngine.getThemeCatalog();
 }

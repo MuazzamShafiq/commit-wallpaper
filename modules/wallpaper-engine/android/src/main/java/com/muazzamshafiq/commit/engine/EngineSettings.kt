@@ -27,6 +27,17 @@ class EngineSettings(context: Context) {
       .putString(KEY_ACCENT, value.accent.id)
       .apply()
 
+  /** Size and position the wallpaper was last set with. */
+  var layout: LayoutAdjust
+    get() = LayoutAdjust(
+      prefs.getInt(KEY_LAYOUT_SIZE, LayoutAdjust.DEFAULT_SIZE),
+      prefs.getInt(KEY_LAYOUT_OFFSET, LayoutAdjust.DEFAULT_OFFSET),
+    )
+    set(value) = prefs.edit()
+      .putInt(KEY_LAYOUT_SIZE, value.sizePercent)
+      .putInt(KEY_LAYOUT_OFFSET, value.offsetPercent)
+      .apply()
+
   /** ISO date (yyyy-MM-dd) of the last successful update, or null if never applied. */
   var lastAppliedDate: String?
     get() = prefs.getString(KEY_LAST_APPLIED, null)
@@ -59,6 +70,8 @@ class EngineSettings(context: Context) {
     const val KEY_BACKGROUND = "background"
     const val KEY_TEXTURE = "texture"
     const val KEY_ACCENT = "accent"
+    const val KEY_LAYOUT_SIZE = "layout_size"
+    const val KEY_LAYOUT_OFFSET = "layout_offset"
     const val KEY_LAST_APPLIED = "last_applied_date"
     const val KEY_AUTO_UPDATE = "auto_update"
     const val KEY_NEXT_UPDATE = "next_update_at"

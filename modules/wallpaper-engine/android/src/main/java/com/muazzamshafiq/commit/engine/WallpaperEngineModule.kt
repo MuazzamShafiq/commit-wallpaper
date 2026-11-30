@@ -35,6 +35,10 @@ class RenderOptions : Record {
   @Field val background: String? = null
   @Field val texture: String? = null
   @Field val accent: String? = null
+
+  /** Size (percent) and position (percent of the height, negative = up); each defaults to the saved value. */
+  @Field val size: Int? = null
+  @Field val offset: Int? = null
 }
 
 class SetWallpaperOptions : Record {
@@ -43,6 +47,8 @@ class SetWallpaperOptions : Record {
   @Field val background: String = Theme.DEFAULT.background.id
   @Field val texture: String = Theme.DEFAULT.texture.id
   @Field val accent: String = Theme.DEFAULT.accent.id
+  @Field val size: Int = LayoutAdjust.DEFAULT_SIZE
+  @Field val offset: Int = LayoutAdjust.DEFAULT_OFFSET
 }
 
 class SetWallpaperFailedException(cause: Throwable) :
@@ -68,6 +74,8 @@ class WallpaperEngineModule : Module() {
         "background" to settings.theme.background.id,
         "texture" to settings.theme.texture.id,
         "accent" to settings.theme.accent.id,
+        "size" to settings.layout.sizePercent,
+        "offset" to settings.layout.offsetPercent,
         "autoUpdate" to settings.autoUpdate,
         "lastAppliedDate" to settings.lastAppliedDate,
         "firstDayOfWeek" to DeviceCalendar.firstDayOfWeek(),
@@ -84,6 +92,16 @@ class WallpaperEngineModule : Module() {
         "accents" to ThemeAccent.entries.map {
           mapOf("id" to it.id, "label" to it.label, "onDark" to hex(it.onDark), "onLight" to hex(it.onLight))
         },
+        "layout" to mapOf(
+          "defaultSize" to LayoutAdjust.DEFAULT_SIZE,
+          "minSize" to LayoutAdjust.MIN_SIZE,
+          "maxSize" to LayoutAdjust.MAX_SIZE,
+          "sizeStep" to LayoutAdjust.SIZE_STEP,
+          "defaultOffset" to LayoutAdjust.DEFAULT_OFFSET,
+          "minOffset" to LayoutAdjust.MIN_OFFSET,
+          "maxOffset" to LayoutAdjust.MAX_OFFSET,
+          "offsetStep" to LayoutAdjust.OFFSET_STEP,
+        ),
       )
     }
 
@@ -91,9 +109,10 @@ class WallpaperEngineModule : Module() {
       val target = WallpaperTarget.fromId(options.target)
       val design = WallpaperDesign.fromId(options.design)
       val theme = Theme.fromIds(options.background, options.texture, options.accent)
+      val adjust = LayoutAdjust(options.size, options.offset)
       val progress = YearProgress.today()
       try {
-        WallpaperApplier.apply(context, target, design, theme, progress)
+        WallpaperApplier.apply(context, target, design, theme, adjust, progress)
       } catch (e: Exception) {
         throw SetWallpaperFailedException(e)
       }
@@ -103,7 +122,8 @@ class WallpaperEngineModule : Module() {
         System.currentTimeMillis(),
         TimeZone.getDefault(),
         UpdateReason.MANUAL,
-        "set from app (${target.id}, ${design.id}, ${theme.background.id}/${theme.texture.id}/${theme.accent.id})",
+        "set from app (${target.id}, ${design.id}, ${theme.background.id}/${theme.texture.id}/${theme.accent.id}, " +
+          "size ${adjust.sizePercent}%, offset ${adjust.offsetPercent}%)",
       )
       settings.updateLog = UpdatePolicy.appendLog(settings.updateLog, entry)
       mapOf("target" to target.id, "design" to design.id, "appliedDate" to progress.isoDate())
@@ -196,12 +216,13 @@ class WallpaperEngineModule : Module() {
       val progress = progressFor(options)
       val design = options.design?.let(WallpaperDesign::fromId) ?: EngineSettings(context).design
       val theme = themeFor(options)
+      val adjust = layoutFor(options)
       val size = ScreenSize.of(context)
       val dir = File(context.cacheDir, "preview").apply { mkdirs() }
       dir.listFiles()?.forEach { it.delete() }
       // A unique name per render, so <Image> doesn't show a cached copy.
       val file = File(dir, "preview-${design.id}-${System.currentTimeMillis()}.png")
-      WallpaperRenderer.renderToFile(file, size.width, size.height, progress, design, DeviceCalendar.firstDayOfWeek(), theme)
+      WallpaperRenderer.renderToFile(file, size.width, size.height, progress, design, DeviceCalendar.firstDayOfWeek(), theme, adjust)
       mapOf("uri" to "file://${file.absolutePath}", "width" to size.width, "height" to size.height)
     }
 
@@ -209,6 +230,7 @@ class WallpaperEngineModule : Module() {
     AsyncFunction("renderYear") { year: Int, options: RenderOptions ->
       val design = options.design?.let(WallpaperDesign::fromId) ?: EngineSettings(context).design
       val theme = themeFor(options)
+      val adjust = layoutFor(options)
       val firstDayOfWeek = DeviceCalendar.firstDayOfWeek()
       val size = ScreenSize.of(context)
       val dir = File(context.cacheDir, "renders/$year")
@@ -217,7 +239,7 @@ class WallpaperEngineModule : Module() {
       val totalDays = YearProgress(year, 1).totalDays
       for (day in 1..totalDays) {
         val file = File(dir, "day-%03d.png".format(day))
-        WallpaperRenderer.renderToFile(file, size.width, size.height, YearProgress(year, day), design, firstDayOfWeek, theme)
+        WallpaperRenderer.renderToFile(file, size.width, size.height, YearProgress(year, day), design, firstDayOfWeek, theme, adjust)
       }
       mapOf("directory" to dir.absolutePath, "count" to totalDays, "width" to size.width, "height" to size.height)
     }
@@ -244,6 +266,12 @@ class WallpaperEngineModule : Module() {
       options.texture?.let(ThemeTexture::fromId) ?: saved.texture,
       options.accent?.let(ThemeAccent::fromId) ?: saved.accent,
     )
+  }
+
+  /** The size and position in [options], falling back to the saved layout for anything not given. */
+  private fun layoutFor(options: RenderOptions): LayoutAdjust {
+    val saved = EngineSettings(context).layout
+    return LayoutAdjust(options.size ?: saved.sizePercent, options.offset ?: saved.offsetPercent)
   }
 
   private fun hex(color: Int): String = "#%06X".format(color and 0xFFFFFF)

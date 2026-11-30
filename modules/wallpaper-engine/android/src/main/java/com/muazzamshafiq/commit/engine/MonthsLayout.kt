@@ -44,11 +44,12 @@ object MonthsLayoutCalculator {
     progress: YearProgress,
     firstDayOfWeek: Int,
     spec: MonthsLayoutSpec = MonthsLayoutSpec(),
+    adjust: LayoutAdjust = LayoutAdjust.DEFAULT,
   ): WallpaperLayout {
     require(width > 0 && height > 0) { "width and height must be positive" }
     require(firstDayOfWeek in 1..7) { "firstDayOfWeek $firstDayOfWeek is outside 1..7" }
     val monthRows = 12 / spec.monthsPerRow
-    val textSize = width * spec.textSizeFraction
+    val defaultTextSize = width * spec.textSizeFraction
 
     // Horizontal: each month spans 6 spacings (7 columns), plus gaps between months.
     val monthStepX = (DAYS_PER_WEEK - 1) + spec.monthGapPitches
@@ -62,11 +63,20 @@ object MonthsLayoutCalculator {
 
     val bandTop = height * spec.safeTopFraction
     val bandHeight = height * (spec.safeBottomFraction - spec.safeTopFraction)
-    val pitch = min(width * spec.gridSpanFraction / spanPitches, (bandHeight - textSize / 2f) / pitchesInBlock)
+    val placed = adjust.place(
+      height = height,
+      defaultPitch = min(width * spec.gridSpanFraction / spanPitches, (bandHeight - defaultTextSize / 2f) / pitchesInBlock),
+      maxPitchFromWidth = width * LayoutAdjust.MAX_SPAN / spanPitches,
+      pitchesInBlock = pitchesInBlock,
+      defaultTextSize = defaultTextSize,
+      defaultTop = bandTop,
+    )
+    val pitch = placed.pitch
+    val textSize = placed.textSize
 
     val radius = pitch * spec.dotFill / 2f
     val firstX = width / 2f - pitch * spanPitches / 2f
-    val firstY = bandTop + pitch * topPitches
+    val firstY = placed.top + pitch * topPitches
 
     val dots = ArrayList<Dot>(progress.totalDays)
     val labels = ArrayList<TextLabel>(12)
