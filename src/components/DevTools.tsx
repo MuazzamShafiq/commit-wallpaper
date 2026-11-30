@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
+  type LayoutChoice,
   type ThemeChoice,
   type WallpaperDesign,
   debugMarkStale,
@@ -13,6 +14,7 @@ import { colors } from '../theme/colors';
 type Props = {
   design: WallpaperDesign;
   theme: ThemeChoice;
+  layout: LayoutChoice;
   /** Newest first. */
   log: string[];
   lastCheck: string | null;
@@ -21,7 +23,7 @@ type Props = {
 };
 
 /** Dev-only: visual QA renders and tools for testing the midnight update without waiting for midnight. */
-export function DevTools({ design, theme, log, lastCheck, onChanged }: Props) {
+export function DevTools({ design, theme, layout, log, lastCheck, onChanged }: Props) {
   const [status, setStatus] = useState<string | null>(null);
 
   async function run(label: string, action: () => Promise<string>) {
@@ -44,7 +46,7 @@ export function DevTools({ design, theme, log, lastCheck, onChanged }: Props) {
             style={styles.button}
             onPress={() =>
               run(`Render ${year} (${design})`, async () => {
-                const result = await renderYear(year, { design, ...theme });
+                const result = await renderYear(year, { design, ...theme, ...layout });
                 return `${result.count} days`;
               })
             }

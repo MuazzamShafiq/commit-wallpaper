@@ -1,20 +1,24 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import type { ThemeCatalog, ThemeChoice } from '../../modules/wallpaper-engine';
+import type { LayoutChoice, ThemeCatalog, ThemeChoice } from '../../modules/wallpaper-engine';
 import { colors } from '../theme/colors';
+import { LayoutControls } from './LayoutControls';
 import { familyOf } from './ThemeOptions';
 
-export type ThemeTab = 'background' | 'texture' | 'accent';
+export type ThemeTab = 'background' | 'texture' | 'accent' | 'layout';
+
+type OptionTab = Exclude<ThemeTab, 'layout'>;
 
 const TABS: { value: ThemeTab; label: string }[] = [
   { value: 'background', label: 'Background' },
   { value: 'texture', label: 'Texture' },
   { value: 'accent', label: 'Color' },
+  { value: 'layout', label: 'Layout' },
 ];
 
 /** Width of one option (visual + label). Colors are narrower so all eight fit on one row. */
-const ITEM_WIDTH: Record<ThemeTab, number> = { background: 56, texture: 60, accent: 41 };
+const ITEM_WIDTH: Record<OptionTab, number> = { background: 56, texture: 60, accent: 41 };
 
 type Option = { id: string; label: string; color?: string; image?: string; backdrop?: string };
 
@@ -22,6 +26,8 @@ type Props = {
   catalog: ThemeCatalog;
   theme: ThemeChoice;
   onChange: (theme: ThemeChoice) => void;
+  layout: LayoutChoice;
+  onLayoutChange: (layout: LayoutChoice) => void;
   /** Sample tiles of each texture on the current background (texture id → file URI). */
   textureSamples: Record<string, string>;
   disabled?: boolean;
@@ -31,13 +37,16 @@ type Props = {
 
 /**
  * The look switcher used on the main screen and in the full-screen preview: Background / Texture /
- * Color tabs over ONE row of labelled options. No wrapping: if the options fit they're spread evenly,
- * otherwise the row scrolls (and starts at the selected option).
+ * Color / Layout tabs over ONE row of controls. For the theme tabs, a row of labelled options with no
+ * wrapping: if the options fit they're spread evenly, otherwise the row scrolls (and starts at the
+ * selected option). The Layout tab holds the size and position steppers.
  */
 export function ThemeSwitcher({
   catalog,
   theme,
   onChange,
+  layout,
+  onLayoutChange,
   textureSamples,
   disabled,
   dense,
@@ -48,10 +57,13 @@ export function ThemeSwitcher({
   const family = familyOf(catalog, theme);
   const backdrop = catalog.backgrounds.find((b) => b.id === theme.background)?.color;
 
+  // The Layout tab has no option row; keep the option logic on the last theme tab it showed.
+  const optionTab: OptionTab = tab === 'layout' ? 'accent' : tab;
+
   const options: Option[] =
-    tab === 'background'
+    optionTab === 'background'
       ? catalog.backgrounds.map((b) => ({ id: b.id, label: b.label, color: b.color }))
-      : tab === 'texture'
+      : optionTab === 'texture'
         ? catalog.textures.map((t) => ({ id: t.id, label: t.label, image: textureSamples[t.id] }))
         : catalog.accents.map((a) => ({
             id: a.id,
@@ -61,18 +73,22 @@ export function ThemeSwitcher({
             backdrop,
           }));
   const selectedId =
-    tab === 'background' ? theme.background : tab === 'texture' ? theme.texture : theme.accent;
+    optionTab === 'background'
+      ? theme.background
+      : optionTab === 'texture'
+        ? theme.texture
+        : theme.accent;
   const select = (id: string) =>
     onChange({
       ...theme,
-      ...(tab === 'background'
+      ...(optionTab === 'background'
         ? { background: id }
-        : tab === 'texture'
+        : optionTab === 'texture'
           ? { texture: id }
           : { accent: id }),
     });
 
-  const itemWidth = ITEM_WIDTH[tab];
+  const itemWidth = ITEM_WIDTH[optionTab];
   const fits = rowWidth > 0 && options.length * itemWidth <= rowWidth;
   const gap = fits
     ? Math.min(20, (rowWidth - options.length * itemWidth) / Math.max(1, options.length - 1))
@@ -81,7 +97,7 @@ export function ThemeSwitcher({
   // Bring the selected option into view when the tab changes.
   const selectedIndex = options.findIndex((o) => o.id === selectedId);
   useEffect(() => {
-    if (fits || rowWidth === 0) return;
+    if (tab === 'layout' || fits || rowWidth === 0) return;
     const x = selectedIndex * (itemWidth + gap) - rowWidth / 2 + itemWidth / 2;
     scroll.current?.scrollTo({ x: Math.max(0, x), animated: false });
   }, [tab, rowWidth]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -99,33 +115,46 @@ export function ThemeSwitcher({
               onPress={() => setTab(t.value)}
               style={[styles.tab, dense && styles.tabDense, selected && styles.tabSelected]}
             >
-              <Text style={[styles.tabText, selected && styles.tabTextSelected]}>{t.label}</Text>
+              <Text numberOfLines={1} style={[styles.tabText, selected && styles.tabTextSelected]}>
+                {t.label}
+              </Text>
             </Pressable>
           );
         })}
       </View>
 
-      <ScrollView
-        ref={scroll}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
-        style={[styles.row, dense && styles.rowDense]}
-        contentContainerStyle={[styles.rowContent, { gap }, fits && styles.rowContentFits]}
-        accessibilityRole="radiogroup"
-      >
-        {options.map((o) => (
-          <OptionItem
-            key={o.id}
-            option={o}
-            width={itemWidth}
-            square={tab === 'texture'}
-            selected={o.id === selectedId}
+      {tab === 'layout' ? (
+        <View style={[styles.row, dense && styles.rowDense]}>
+          <LayoutControls
+            layout={layout}
+            limits={catalog.layout}
+            onChange={onLayoutChange}
             disabled={disabled}
-            onPress={() => select(o.id)}
           />
-        ))}
-      </ScrollView>
+        </View>
+      ) : (
+        <ScrollView
+          ref={scroll}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
+          style={[styles.row, dense && styles.rowDense]}
+          contentContainerStyle={[styles.rowContent, { gap }, fits && styles.rowContentFits]}
+          accessibilityRole="radiogroup"
+        >
+          {options.map((o) => (
+            <OptionItem
+              key={o.id}
+              option={o}
+              width={itemWidth}
+              square={optionTab === 'texture'}
+              selected={o.id === selectedId}
+              disabled={disabled}
+              onPress={() => select(o.id)}
+            />
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -195,6 +224,7 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     paddingVertical: 7,
+    paddingHorizontal: 2,
     borderRadius: 10,
     alignItems: 'center',
   },

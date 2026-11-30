@@ -55,10 +55,11 @@ object LayoutCalculator {
     height: Int,
     progress: YearProgress,
     spec: LayoutSpec = LayoutSpec(),
+    adjust: LayoutAdjust = LayoutAdjust.DEFAULT,
   ): WallpaperLayout {
     require(width > 0 && height > 0) { "width and height must be positive" }
     val rows = ceil(progress.totalDays / spec.columns.toFloat()).toInt()
-    val textSize = width * spec.textSizeFraction
+    val defaultTextSize = width * spec.textSizeFraction
 
     val bandTop = height * spec.safeTopFraction
     val bandHeight = height * (spec.safeBottomFraction - spec.safeTopFraction)
@@ -69,11 +70,21 @@ object LayoutCalculator {
     val topDotRadiusPitches = spec.dotFill / 2f * spec.todayScale
     val pitchesInBlock = (rows - 1) + topDotRadiusPitches + spec.footerGapPitches
     val pitchFromWidth = width * spec.gridSpanFraction / (spec.columns - 1)
-    val pitchFromHeight = (bandHeight - textSize / 2f) / pitchesInBlock
-    val pitch = min(pitchFromWidth, pitchFromHeight)
+    val pitchFromHeight = (bandHeight - defaultTextSize / 2f) / pitchesInBlock
 
-    // Anchor the block to the top of the safe band, so the first row never moves.
-    val blockTop = bandTop
+    // By default the block is anchored to the top of the safe band, so the first row never moves;
+    // the user's size and position tweak is applied on top of that.
+    val placed = adjust.place(
+      height = height,
+      defaultPitch = min(pitchFromWidth, pitchFromHeight),
+      maxPitchFromWidth = width * LayoutAdjust.MAX_SPAN / (spec.columns - 1),
+      pitchesInBlock = pitchesInBlock,
+      defaultTextSize = defaultTextSize,
+      defaultTop = bandTop,
+    )
+    val pitch = placed.pitch
+    val textSize = placed.textSize
+    val blockTop = placed.top
 
     val radius = pitch * spec.dotFill / 2f
     val firstX = width / 2f - pitch * (spec.columns - 1) / 2f

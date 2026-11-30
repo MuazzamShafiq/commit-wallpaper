@@ -16,9 +16,10 @@ object WallpaperRenderer {
     progress: YearProgress,
     design: WallpaperDesign,
     firstDayOfWeek: Int,
+    adjust: LayoutAdjust = LayoutAdjust.DEFAULT,
   ): WallpaperLayout = when (design) {
-    WallpaperDesign.YEAR -> LayoutCalculator.compute(width, height, progress)
-    WallpaperDesign.MONTHS -> MonthsLayoutCalculator.compute(width, height, progress, firstDayOfWeek)
+    WallpaperDesign.YEAR -> LayoutCalculator.compute(width, height, progress, adjust = adjust)
+    WallpaperDesign.MONTHS -> MonthsLayoutCalculator.compute(width, height, progress, firstDayOfWeek, adjust = adjust)
   }
 
   private data class BackgroundKey(val width: Int, val height: Int, val color: Int, val texture: ThemeTexture)
@@ -45,9 +46,10 @@ object WallpaperRenderer {
     design: WallpaperDesign = WallpaperDesign.DEFAULT,
     firstDayOfWeek: Int = Calendar.SUNDAY,
     theme: Theme = Theme.DEFAULT,
+    adjust: LayoutAdjust = LayoutAdjust.DEFAULT,
   ): Bitmap {
     val style = theme.style()
-    val layout = layoutFor(width, height, progress, design, firstDayOfWeek)
+    val layout = layoutFor(width, height, progress, design, firstDayOfWeek, adjust)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     bitmap.setPixels(backgroundPixels(width, height, theme), 0, width, 0, 0, width, height)
     val canvas = Canvas(bitmap)
@@ -101,8 +103,9 @@ object WallpaperRenderer {
     design: WallpaperDesign,
     firstDayOfWeek: Int,
     theme: Theme,
+    adjust: LayoutAdjust,
   ) {
-    val bitmap = render(width, height, progress, design, firstDayOfWeek, theme)
+    val bitmap = render(width, height, progress, design, firstDayOfWeek, theme, adjust)
     try {
       file.parentFile?.mkdirs()
       FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

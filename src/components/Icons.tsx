@@ -62,3 +62,52 @@ export function CheckIcon({ size = 16, color = '#FFFFFF' }: IconProps) {
     </View>
   );
 }
+
+/** A horizontal bar: "smaller". */
+export function MinusIcon({ size = 16, color = '#FFFFFF' }: IconProps) {
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: size * 0.8, height: 2, backgroundColor: color }} />
+    </View>
+  );
+}
+
+/** A plus: "bigger". */
+export function PlusIcon({ size = 16, color = '#FFFFFF' }: IconProps) {
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{ width: size * 0.8, height: 2, backgroundColor: color, position: 'absolute' }}
+      />
+      <View
+        style={{ width: 2, height: size * 0.8, backgroundColor: color, position: 'absolute' }}
+      />
+    </View>
+  );
+}
+
+/** A chevron pointing up or down: "move up" / "move down". */
+export function ChevronIcon({
+  size = 16,
+  color = '#FFFFFF',
+  direction,
+}: IconProps & { direction: 'up' | 'down' }) {
+  const arm = size * 0.5;
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      <View
+        style={{
+          width: arm,
+          height: arm,
+          marginTop: direction === 'up' ? arm * 0.4 : -arm * 0.4,
+          borderColor: color,
+          borderTopWidth: direction === 'up' ? 2 : 0,
+          borderLeftWidth: direction === 'up' ? 2 : 0,
+          borderBottomWidth: direction === 'down' ? 2 : 0,
+          borderRightWidth: direction === 'down' ? 2 : 0,
+          transform: [{ rotate: '45deg' }],
+        }}
+      />
+    </View>
+  );
+}

@@ -12,6 +12,7 @@ import {
 import { useInsets } from '../insets';
 
 import type {
+  LayoutChoice,
   RenderedImage,
   ThemeCatalog,
   ThemeChoice,
@@ -36,6 +37,8 @@ type Props = {
   catalog: ThemeCatalog;
   theme: ThemeChoice;
   onThemeChange: (theme: ThemeChoice) => void;
+  layout: LayoutChoice;
+  onLayoutChange: (layout: LayoutChoice) => void;
   /** Sample tiles of each texture on the current background. */
   textureSamples: Record<string, string>;
   design: WallpaperDesign;
@@ -63,6 +66,8 @@ export function FullScreenPreview({
   catalog,
   theme,
   onThemeChange,
+  layout,
+  onLayoutChange,
   textureSamples,
   design,
   onDesignChange,
@@ -157,12 +162,15 @@ export function FullScreenPreview({
             />
           )}
 
-          {/* Short enough to sit below the footer, which ends at ~76% of the screen height. */}
+          {/* Short enough to sit below the footer, which ends at ~76% of the screen height at the
+              default layout. A layout moved lower can go under it: tap the wallpaper to hide it. */}
           <View style={[styles.panel, { bottom: insets.bottom + 8 }]}>
             <ThemeSwitcher
               catalog={catalog}
               theme={theme}
               onChange={onThemeChange}
+              layout={layout}
+              onLayoutChange={onLayoutChange}
               textureSamples={textureSamples}
               disabled={applying}
               dense
