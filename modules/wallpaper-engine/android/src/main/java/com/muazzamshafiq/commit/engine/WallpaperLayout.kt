@@ -20,6 +20,8 @@ data class WallpaperLayout(
   val textSize: Float,
   val labels: List<TextLabel> = emptyList(),
   val labelTextSize: Float = 0f,
+  /** False when the user hid the footer; its space is kept, so the dots don't move. */
+  val showFooter: Boolean = true,
 )
 
 /**
@@ -112,6 +114,7 @@ object LayoutCalculator {
       dots = dots,
       footerCenterY = lastRowY + spec.footerGapPitches * pitch,
       textSize = textSize,
+      showFooter = adjust.showFooter,
     )
   }
 }

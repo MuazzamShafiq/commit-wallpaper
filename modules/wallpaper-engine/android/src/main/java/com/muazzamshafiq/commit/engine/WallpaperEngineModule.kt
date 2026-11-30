@@ -36,9 +36,13 @@ class RenderOptions : Record {
   @Field val texture: String? = null
   @Field val accent: String? = null
 
-  /** Size (percent) and position (percent of the height, negative = up); each defaults to the saved value. */
+  /**
+   * Size (percent), position (percent of the height, negative = up) and whether to draw the footer;
+   * each defaults to the saved value.
+   */
   @Field val size: Int? = null
   @Field val offset: Int? = null
+  @Field val footer: Boolean? = null
 }
 
 class SetWallpaperOptions : Record {
@@ -49,6 +53,7 @@ class SetWallpaperOptions : Record {
   @Field val accent: String = Theme.DEFAULT.accent.id
   @Field val size: Int = LayoutAdjust.DEFAULT_SIZE
   @Field val offset: Int = LayoutAdjust.DEFAULT_OFFSET
+  @Field val footer: Boolean = LayoutAdjust.DEFAULT_SHOW_FOOTER
 }
 
 class SetWallpaperFailedException(cause: Throwable) :
@@ -76,6 +81,7 @@ class WallpaperEngineModule : Module() {
         "accent" to settings.theme.accent.id,
         "size" to settings.layout.sizePercent,
         "offset" to settings.layout.offsetPercent,
+        "footer" to settings.layout.showFooter,
         "autoUpdate" to settings.autoUpdate,
         "lastAppliedDate" to settings.lastAppliedDate,
         "firstDayOfWeek" to DeviceCalendar.firstDayOfWeek(),
@@ -101,6 +107,7 @@ class WallpaperEngineModule : Module() {
           "minOffset" to LayoutAdjust.MIN_OFFSET,
           "maxOffset" to LayoutAdjust.MAX_OFFSET,
           "offsetStep" to LayoutAdjust.OFFSET_STEP,
+          "defaultFooter" to LayoutAdjust.DEFAULT_SHOW_FOOTER,
         ),
       )
     }
@@ -109,7 +116,7 @@ class WallpaperEngineModule : Module() {
       val target = WallpaperTarget.fromId(options.target)
       val design = WallpaperDesign.fromId(options.design)
       val theme = Theme.fromIds(options.background, options.texture, options.accent)
-      val adjust = LayoutAdjust(options.size, options.offset)
+      val adjust = LayoutAdjust(options.size, options.offset, options.footer)
       val progress = YearProgress.today()
       try {
         WallpaperApplier.apply(context, target, design, theme, adjust, progress)
@@ -123,7 +130,8 @@ class WallpaperEngineModule : Module() {
         TimeZone.getDefault(),
         UpdateReason.MANUAL,
         "set from app (${target.id}, ${design.id}, ${theme.background.id}/${theme.texture.id}/${theme.accent.id}, " +
-          "size ${adjust.sizePercent}%, offset ${adjust.offsetPercent}%)",
+          "size ${adjust.sizePercent}%, offset ${adjust.offsetPercent}%" +
+          (if (adjust.showFooter) "" else ", no footer") + ")",
       )
       settings.updateLog = UpdatePolicy.appendLog(settings.updateLog, entry)
       mapOf("target" to target.id, "design" to design.id, "appliedDate" to progress.isoDate())
@@ -268,10 +276,14 @@ class WallpaperEngineModule : Module() {
     )
   }
 
-  /** The size and position in [options], falling back to the saved layout for anything not given. */
+  /** The size, position and footer in [options], falling back to the saved layout for anything not given. */
   private fun layoutFor(options: RenderOptions): LayoutAdjust {
     val saved = EngineSettings(context).layout
-    return LayoutAdjust(options.size ?: saved.sizePercent, options.offset ?: saved.offsetPercent)
+    return LayoutAdjust(
+      options.size ?: saved.sizePercent,
+      options.offset ?: saved.offsetPercent,
+      options.footer ?: saved.showFooter,
+    )
   }
 
   private fun hex(color: Int): String = "#%06X".format(color and 0xFFFFFF)

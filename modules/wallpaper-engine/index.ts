@@ -17,9 +17,10 @@ export type ThemeChoice = { background: string; texture: string; accent: string 
 
 /**
  * Size and position of the dots and footer. `size` is a percent of the default size (it grows from
- * the top); `offset` moves everything down by that percent of the screen height (negative: up).
+ * the top); `offset` moves everything down by that percent of the screen height (negative: up);
+ * `footer` false hides the "31 days left" line without moving the dots.
  */
-export type LayoutChoice = { size: number; offset: number };
+export type LayoutChoice = { size: number; offset: number; footer: boolean };
 
 /** The range and step of each layout control; the renderer clamps anything outside it. */
 export type LayoutLimits = {
@@ -31,6 +32,7 @@ export type LayoutLimits = {
   minOffset: number;
   maxOffset: number;
   offsetStep: number;
+  defaultFooter: boolean;
 };
 
 export type ThemeCatalog = {

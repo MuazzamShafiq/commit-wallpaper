@@ -4,14 +4,21 @@ package com.muazzamshafiq.commit.engine
 data class BlockPlacement(val pitch: Float, val textSize: Float, val top: Float)
 
 /**
- * The user's size and position tweak on top of a design's default layout. Phones put the lock-screen
+ * The user's size, position and footer choice on top of a design's default layout. Phones put the lock-screen
  * clock, charging info and fingerprint sensor in different places, so one fixed layout can't clear
  * them on every phone. The defaults draw the original layout, pixel for pixel.
  *
  * Out-of-range values are clamped, and every adjusted layout stays between [SCREEN_TOP] and
  * [SCREEN_BOTTOM], so no setting can push the wallpaper off the screen.
+ *
+ * Hiding the footer ([showFooter] false) only skips drawing it: the dots stay exactly where they are,
+ * so turning it on and off never moves the grid.
  */
-data class LayoutAdjust(val sizePercent: Int = DEFAULT_SIZE, val offsetPercent: Int = DEFAULT_OFFSET) {
+data class LayoutAdjust(
+  val sizePercent: Int = DEFAULT_SIZE,
+  val offsetPercent: Int = DEFAULT_OFFSET,
+  val showFooter: Boolean = DEFAULT_SHOW_FOOTER,
+) {
   /** Multiplier for the dot spacing and the footer text. */
   val scale: Float get() = sizePercent.coerceIn(MIN_SIZE, MAX_SIZE) / 100f
 
@@ -52,6 +59,8 @@ data class LayoutAdjust(val sizePercent: Int = DEFAULT_SIZE, val offsetPercent: 
     const val MIN_OFFSET = -12
     const val MAX_OFFSET = 12
     const val OFFSET_STEP = 1
+
+    const val DEFAULT_SHOW_FOOTER = true
 
     /** Nothing goes above this line, clear of the status bar (share of the height). */
     const val SCREEN_TOP = 0.06f
