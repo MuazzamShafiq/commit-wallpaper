@@ -95,6 +95,26 @@ class LayoutAdjustTest {
   }
 
   @Test
+  fun `the footer is shown by default`() {
+    assertTrue(year(1080, 2400, LayoutAdjust.DEFAULT).showFooter)
+    assertTrue(months(1080, 2400, LayoutAdjust.DEFAULT).showFooter)
+  }
+
+  @Test
+  fun `hiding the footer leaves every dot and label in place`() {
+    for ((w, h) in screens) {
+      for (adjust in listOf(LayoutAdjust.DEFAULT, LayoutAdjust(90, -6), LayoutAdjust(LayoutAdjust.MAX_SIZE, LayoutAdjust.MAX_OFFSET))) {
+        val hidden = adjust.copy(showFooter = false)
+        for ((shown, without) in listOf(year(w, h, adjust) to year(w, h, hidden), months(w, h, adjust) to months(w, h, hidden))) {
+          assertTrue(shown.showFooter)
+          assertEquals(false, without.showFooter)
+          assertEquals(shown.copy(showFooter = false), without)
+        }
+      }
+    }
+  }
+
+  @Test
   fun `out-of-range values are clamped`() {
     assertEquals(year(1080, 2400, LayoutAdjust(LayoutAdjust.MAX_SIZE, LayoutAdjust.MAX_OFFSET)), year(1080, 2400, LayoutAdjust(500, 90)))
     assertEquals(year(1080, 2400, LayoutAdjust(LayoutAdjust.MIN_SIZE, LayoutAdjust.MIN_OFFSET)), year(1080, 2400, LayoutAdjust(-20, -90)))

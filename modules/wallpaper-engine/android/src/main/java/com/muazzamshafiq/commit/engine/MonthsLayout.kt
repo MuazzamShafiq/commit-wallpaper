@@ -112,6 +112,7 @@ object MonthsLayoutCalculator {
       textSize = textSize,
       labels = labels,
       labelTextSize = spec.labelTextPitches * pitch,
+      showFooter = adjust.showFooter,
     )
   }
 }

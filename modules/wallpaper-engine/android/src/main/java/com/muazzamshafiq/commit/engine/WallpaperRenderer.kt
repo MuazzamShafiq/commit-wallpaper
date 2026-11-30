@@ -61,7 +61,7 @@ object WallpaperRenderer {
     }
 
     drawLabels(canvas, layout, style)
-    drawFooter(canvas, layout, FooterText.of(progress), style)
+    if (layout.showFooter) drawFooter(canvas, layout, FooterText.of(progress), style)
     return bitmap
   }
 

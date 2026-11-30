@@ -67,7 +67,11 @@ function Editor() {
     texture: saved.texture,
     accent: saved.accent,
   });
-  const [layout, setLayout] = useState<LayoutChoice>({ size: saved.size, offset: saved.offset });
+  const [layout, setLayout] = useState<LayoutChoice>({
+    size: saved.size,
+    offset: saved.offset,
+    footer: saved.footer,
+  });
   const [textureSamples, setTextureSamples] = useState<Record<string, string>>({});
   const [applying, setApplying] = useState(false);
   const [rendering, setRendering] = useState(false);
