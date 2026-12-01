@@ -7,4 +7,6 @@ export const colors = {
   textPrimary: '#FFFFFF',
   textMuted: '#8A8A8A',
   success: '#4CD964',
+  /** Background of the small ✓ badges; dark enough for a white check mark. */
+  successBadge: '#2E9E4F',
 } as const;

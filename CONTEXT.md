@@ -1,7 +1,7 @@
 # Wallpaper 365: Project Context
 
 Living notes from the concept discussion. Updated as decisions are made.
-Last updated: 2026-11-28
+Last updated: 2026-12-01
 
 ---
 
@@ -133,6 +133,8 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-30 | **Layout controls instead of one layout for every phone (#43):** clocks, charging info and fingerprint sensors sit in different places on each phone, so the user can adjust **Size** (80–115%, 5% steps, grows from the top) and **Position** (±12% of the height, 1% steps) in a 4th **Layout** tab, with Reset. The defaults are unchanged. |
 | 2026-11-30 | **Option to hide the footer (#51)** for a dots-only look; it also helps on home screens. A Footer switch in the Layout tab, on by default. Hiding it doesn't move the dots. |
 | 2026-11-30 | **#42 closed without merging its tooling:** the phone mockups and a real Pixel check (§23) were the input for the layout controls. The findings are kept here; the Pixel small-clock tip goes into onboarding (#44). |
+| 2026-12-01 | **#49 closed as not planned:** on wide screens (Z Fold inner) the Footer switch is the workaround for the oversized footer. |
+| 2026-12-01 | **First-run onboarding (#44), slimmed down after the layout controls:** swipeable cards, each a picture (real renders in a phone frame, or a drawn settings page) and a few lines: what it does, the midnight update + on-time permission, **Samsung only** "keep it awake", the Layout tab, **Pixel only** the small-clock tip. The lock / home / both choice was dropped from it (the Set wallpaper dialog asks). Details in §24. |
 | 2026-11-28 | **Editor layout for the main screen** (option A of three, approved from on-phone mockups): big preview, Year / Months, one Background / Texture / Color switcher shared with full screen, Set wallpaper → dialog; daily-update settings behind ⚙. Replaces the long scrolling list. |
 
 ## 7. Open questions
@@ -374,8 +376,9 @@ Chosen to keep a full development history, show good practice on the user's prof
   it has run. That's a quirk of the test command; natural hourly runs show up in `lastCheck`.
 - **First real midnight verified (2026-11-29):** `00:00:12 · alarm · updated` (7 s after the 00:00:05 alarm), lock screen
   showed 32 days left · 91% complete, next alarm re-armed for 2026-11-30 00:00:05. The hourly catch-up job also ran
-  on its own (`22:20:27 · catch-up · up-to-date`). **Still to verify:** a phone restart (expect `boot · …`).
-- **Later (v0.7.0):** Samsung "Sleeping apps" / battery optimization hint. **Launch check:** Play policy for
+  on its own (`22:20:27 · catch-up · up-to-date`). **Phone restart verified (2026-11-30 and 2026-12-01):** the log shows
+  `boot · up-to-date` after each restart.
+- **Samsung "Sleeping apps" hint:** in the onboarding (§24). **Launch check:** Play policy for
   `SCHEDULE_EXACT_ALARM` (not the restricted `USE_EXACT_ALARM`).
 
 ## 18. Themes (v0.6.0)
@@ -506,3 +509,33 @@ tooling was throwaway and wasn't merged; the layout controls (§22) are the answ
 - **Galaxy Z Fold6 inner screen (1856×2160):** the footer text follows the width, but the grid is limited by the
   height, so the text is about twice the dot size and wider than the grid. To fix (#49): cap the text size by the dot size.
 - The adaptive icon (#39) renders correctly in the Pixel launcher dock.
+
+## 24. First-run onboarding (v0.7.0, #44)
+
+- **When:** on first launch, as a full-screen Modal over the editor. Skip, Start on the last card, or Back on the first
+  card all set `onboarding_done` in `EngineSettings`, so it shows once. ⚙ Settings → **Show the intro again** brings it
+  back (also handy for testing).
+- **Cards** (swipe or Next; Back goes to the previous card):
+  1. **Your year, one dot a day:** today's real render in a phone frame with a lock-screen clock drawn on top.
+  2. **It updates itself at midnight:** tonight (23:59) › after midnight (00:00), rendered for today and tomorrow.
+     Shows an **Allow** callout for "Alarms & reminders" when it isn't granted (Android 14+), otherwise "On-time
+     updates are allowed".
+  3. **Samsung only** (`Build.MANUFACTURER == "samsung"`): **Keep Commit awake**, with a drawn copy of App info ›
+     Battery with Unrestricted chosen and an **Open App info** button.
+  4. **Make it fit your phone:** the render above the real `ThemeSwitcher` opened on the Layout tab (not interactive).
+  5. **Pixel only** (`"google"`): **use the small clock**, the double-line clock over the dots (✗) next to the small
+     clock (✓), and an **Open Display settings** button.
+- **Pictures are real renders** of the saved design, theme and layout, at half the screen size, through
+  `renderPreview({ slot, scale })`. A `slot` keeps a render apart from the editor's preview (each slot keeps only its
+  latest file), so several can be on screen at once.
+- **Native helpers:** `getDeviceInfo()` (manufacturer, brand, model, SDK, 24-hour clock), `openSystemSettings(page)`
+  with `'app-info'` or `'display'` (falls back to the main Settings screen if a phone lacks that page),
+  `setOnboardingDone()`, and `onboardingDone` in `getSettings()`.
+- **The drawn clocks follow the phone's 12/24-hour setting** (`DateFormat.is24HourFormat`), like its lock screen; JS's
+  `Intl` doesn't know that setting.
+- **The pager is built on raw touch events** (`onTouchStart` / `Move` / `End` on the row of cards, moved with a native-driven
+  `translateX`). Two simpler versions failed on the S20 FE (RN 0.88, Fabric, inside a Modal): a paging `ScrollView`'s
+  `scrollTo` didn't move it, so Next did nothing and swipes jumped, and a `PanResponder` on the row was never asked to take
+  the gesture. Keep this in mind for any other swipe UI.
+- **Tested on the S20 FE (2026-12-01):** all four cards (Samsung card shown, Pixel card not), Next, swipes both ways, Back
+  (previous card), Skip and Start (flag saved), Open App info, and Show the intro again.

@@ -1,11 +1,13 @@
 package com.muazzamshafiq.commit.engine
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.text.format.DateFormat
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
@@ -15,6 +17,7 @@ import expo.modules.kotlin.records.Record
 import java.io.File
 import java.io.FileOutputStream
 import java.util.TimeZone
+import kotlin.math.roundToInt
 
 /**
  * Texture tiles are generated this small and shown about twice as large, so grain and weave stay
@@ -43,7 +46,18 @@ class RenderOptions : Record {
   @Field val size: Int? = null
   @Field val offset: Int? = null
   @Field val footer: Boolean? = null
+
+  /**
+   * Keeps this render apart from the editor's preview, so several can be shown side by side (e.g.
+   * "onboarding-today"). Each slot keeps only its latest render. Letters, digits and dashes only.
+   */
+  @Field val slot: String? = null
+
+  /** Renders at this fraction of the screen size (0.1–1), for small pictures. Defaults to 1. */
+  @Field val scale: Double? = null
 }
+
+private val SLOT_PATTERN = Regex("[a-z0-9-]{1,40}")
 
 class SetWallpaperOptions : Record {
   @Field val target: String = WallpaperTarget.DEFAULT.id
@@ -85,7 +99,41 @@ class WallpaperEngineModule : Module() {
         "autoUpdate" to settings.autoUpdate,
         "lastAppliedDate" to settings.lastAppliedDate,
         "firstDayOfWeek" to DeviceCalendar.firstDayOfWeek(),
+        "onboardingDone" to settings.onboardingDone,
       )
+    }
+
+    /** Marks the first-run intro as seen (true) or brings it back (false). */
+    Function("setOnboardingDone") { done: Boolean ->
+      EngineSettings(context).onboardingDone = done
+    }
+
+    /** Who made the phone and which Android it runs, so the intro shows only the tips that apply. */
+    Function("getDeviceInfo") {
+      mapOf(
+        "manufacturer" to Build.MANUFACTURER.lowercase(),
+        "brand" to Build.BRAND.lowercase(),
+        "model" to Build.MODEL,
+        "sdkInt" to Build.VERSION.SDK_INT,
+        "is24Hour" to DateFormat.is24HourFormat(context),
+      )
+    }
+
+    /**
+     * Opens a system settings page: "app-info" (this app's App info) or "display". Falls back to the
+     * main Settings screen if a phone doesn't have that page, rather than throwing into JS.
+     */
+    Function("openSystemSettings") { page: String ->
+      val intent = when (page) {
+        "app-info" -> Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+        "display" -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
+        else -> throw IllegalArgumentException("Unknown settings page: $page")
+      }
+      try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      } catch (e: ActivityNotFoundException) {
+        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      }
     }
 
     /** Names and colors of every theme option, so the app's pickers use the same palette as the renderer. */
@@ -225,13 +273,23 @@ class WallpaperEngineModule : Module() {
       val design = options.design?.let(WallpaperDesign::fromId) ?: EngineSettings(context).design
       val theme = themeFor(options)
       val adjust = layoutFor(options)
-      val size = ScreenSize.of(context)
-      val dir = File(context.cacheDir, "preview").apply { mkdirs() }
-      dir.listFiles()?.forEach { it.delete() }
+      val screen = ScreenSize.of(context)
+      val scale = (options.scale ?: 1.0).coerceIn(0.1, 1.0)
+      val width = (screen.width * scale).roundToInt()
+      val height = (screen.height * scale).roundToInt()
+      val slot = options.slot
+      val dir = if (slot == null) {
+        File(context.cacheDir, "preview")
+      } else {
+        require(SLOT_PATTERN.matches(slot)) { "Invalid slot: $slot" }
+        File(context.cacheDir, "samples/$slot")
+      }
+      dir.mkdirs()
+      dir.listFiles()?.forEach { if (it.isFile) it.delete() }
       // A unique name per render, so <Image> doesn't show a cached copy.
       val file = File(dir, "preview-${design.id}-${System.currentTimeMillis()}.png")
-      WallpaperRenderer.renderToFile(file, size.width, size.height, progress, design, DeviceCalendar.firstDayOfWeek(), theme, adjust)
-      mapOf("uri" to "file://${file.absolutePath}", "width" to size.width, "height" to size.height)
+      WallpaperRenderer.renderToFile(file, width, height, progress, design, DeviceCalendar.firstDayOfWeek(), theme, adjust)
+      mapOf("uri" to "file://${file.absolutePath}", "width" to width, "height" to height)
     }
 
     // Dev tool: renders every day of a year for visual QA (see scripts/pull-renders.mjs).

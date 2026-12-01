@@ -60,6 +60,11 @@ class EngineSettings(context: Context) {
     get() = prefs.getString(KEY_LAST_CHECK, null)
     set(value) = prefs.edit().putString(KEY_LAST_CHECK, value).apply()
 
+  /** True once the first-run intro has been finished or skipped. */
+  var onboardingDone: Boolean
+    get() = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
+    set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
+
   /** Newest first. */
   var updateLog: List<String>
     get() = prefs.getString(KEY_LOG, null)?.split('\n')?.filter { it.isNotEmpty() } ?: emptyList()
@@ -80,5 +85,6 @@ class EngineSettings(context: Context) {
     const val KEY_NEXT_UPDATE = "next_update_at"
     const val KEY_LOG = "update_log"
     const val KEY_LAST_CHECK = "last_check"
+    const val KEY_ONBOARDING_DONE = "onboarding_done"
   }
 }

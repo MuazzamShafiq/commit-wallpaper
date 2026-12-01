@@ -26,11 +26,13 @@ import {
   renderPreview,
   renderTextureSamples,
   setAutoUpdate,
+  setOnboardingDone,
   setWallpaper,
 } from './modules/wallpaper-engine';
 import { AutoUpdateCard } from './src/components/AutoUpdateCard';
 import { DevTools } from './src/components/DevTools';
 import { FullScreenPreview } from './src/components/FullScreenPreview';
+import { Onboarding } from './src/components/Onboarding';
 import { SegmentedControl } from './src/components/SegmentedControl';
 import { SetWallpaperDialog } from './src/components/SetWallpaperDialog';
 import { SettingsSheet } from './src/components/SettingsSheet';
@@ -78,6 +80,8 @@ function Editor() {
   const [fullScreen, setFullScreen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // The first-run intro, until it's finished or skipped; Settings can bring it back.
+  const [onboarding, setOnboarding] = useState(!saved.onboardingDone);
   const [error, setError] = useState<string | null>(null);
   // The preview fills whatever height is left after the controls, measured on layout.
   const [previewHeight, setPreviewHeight] = useState(0);
@@ -139,6 +143,16 @@ function Editor() {
       setApplying(false);
       refreshAutoUpdate();
     }
+  }
+
+  function finishOnboarding() {
+    setOnboardingDone(true);
+    setOnboarding(false);
+  }
+
+  function showOnboardingAgain() {
+    setSettingsOpen(false);
+    setOnboarding(true);
   }
 
   async function toggleAutoUpdate(enabled: boolean) {
@@ -227,6 +241,13 @@ function Editor() {
           onToggle={toggleAutoUpdate}
           onAllowExactAlarms={openExactAlarmSettings}
         />
+        <Pressable
+          accessibilityRole="button"
+          onPress={showOnboardingAgain}
+          style={({ pressed }) => [styles.settingsRow, pressed && styles.buttonPressed]}
+        >
+          <Text style={styles.settingsRowText}>Show the intro again</Text>
+        </Pressable>
         {__DEV__ && (
           <DevTools
             design={design}
@@ -258,6 +279,15 @@ function Editor() {
         errorMessage={error}
         onClose={() => setFullScreen(false)}
       />
+
+      {onboarding && (
+        <Onboarding
+          catalog={catalog}
+          exactAlarmsAllowed={autoUpdate.exactAlarmsAllowed}
+          onAllowExactAlarms={openExactAlarmSettings}
+          onDone={finishOnboarding}
+        />
+      )}
 
       <StatusBar style="light" />
     </View>
@@ -326,5 +356,17 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: 16,
     fontWeight: '700',
+  },
+  settingsRow: {
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    width: 320,
+  },
+  settingsRowText: {
+    color: colors.textPrimary,
+    fontSize: 15,
+    fontWeight: '600',
   },
 });
