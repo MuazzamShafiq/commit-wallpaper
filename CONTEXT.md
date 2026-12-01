@@ -132,6 +132,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **"Dots" renamed to "Year"** (picker: Year / Months), because both designs are made of dots. Renamed in code too (`YEAR`, id `"year"`); a saved `"dots"` still reads as Year. |
 | 2026-11-28 | **Full-screen preview:** tap the preview (or its expand icon). It shows the wallpaper pixel for pixel, with a quick Background / Texture / Color switcher and a Set wallpaper button. The lock-screen guide overlay was skipped, because OEM layouts differ. |
 | 2026-11-29 | **Release builds on EAS (cloud)** under the personal Expo account `muazzamhere`; EAS holds the upload keystore. Local `eas build --local` doesn't run on Windows. |
+| 2026-12-01 | **Release builds request only what Commit uses** (set wallpaper, exact alarms, boot). Expo's template permissions (internet, storage, display over other apps, vibrate) are blocked in release builds only; development builds need internet for Metro. Details in §21. |
 | 2026-11-29 | **App icon: concept A, "Year grid"** (of 4 mockups): a 5×5 grid filled to today's red dot. |
 | 2026-11-30 | **Layout controls instead of one layout for every phone (#43):** clocks, charging info and fingerprint sensors sit in different places on each phone, so the user can adjust **Size** (80–115%, 5% steps, grows from the top) and **Position** (±12% of the height, 1% steps) in a 4th **Layout** tab, with Reset. The defaults are unchanged. |
 | 2026-11-30 | **Option to hide the footer (#51)** for a dots-only look; it also helps on home screens. A Footer switch in the Layout tab, on by default. Hiding it doesn't move the dots. |
@@ -479,6 +480,18 @@ Chosen to keep a full development history, show good practice on the user's prof
 - **Installing over the dev build:** the dev build is signed with the debug key and EAS builds with the upload key,
   so Android refuses to install one over the other. Uninstall first (this clears the app's saved settings).
 - **Build commands:** `npx eas-cli@latest build -p android --profile preview` (APK) or `--profile production` (AAB).
+- **Release permissions (2026-12-01):** Expo's prebuild template adds `INTERNET`, `SYSTEM_ALERT_WINDOW`,
+  `READ/WRITE_EXTERNAL_STORAGE` and `VIBRATE`, which Commit doesn't use. `app.config.ts` blocks them
+  (`android.blockedPermissions`) when `COMMIT_RELEASE_BUILD=1`, which the `preview` and `production` profiles set in
+  `eas.json` (`env` is applied both when EAS CLI reads the config and on the build server). Development builds keep
+  them: they need `INTERNET` to reach Metro.
+  - Verified with a local release build on the Pixel emulator: the APK requests only `SET_WALLPAPER`,
+    `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED` (plus AndroidX's internal `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`,
+    which users never see). The preview, the intro, Set wallpaper (lock screen) and the midnight alarm all work.
+  - Check a release build's permissions with `aapt2 dump permissions app-release.apk`.
+  - **After a local release prebuild** (`COMMIT_RELEASE_BUILD=1 npx expo prebuild`), run `npx expo prebuild --clean`
+    before the next dev build, or it can't reach Metro.
+  - The privacy policy (`docs/privacy.md`) lists exactly these three permissions; keep the two in step.
 
 ## 22. Layout controls (v0.7.0, #43)
 
