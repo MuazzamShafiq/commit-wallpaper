@@ -10,7 +10,10 @@ Last updated: 2026-12-01
 A mobile app (React Native) that changes the phone wallpaper **every day** to show
 **how far we are through the current year**: a "year progress" visual.
 
-## 2. Reference wallpapers (`References/image1.png` = Dots, `References/image2.png` = Months)
+## 2. Reference wallpapers (Dots, later Year; and Months)
+
+The two reference images were other people's designs, so they were removed from the repo before it went public
+(2026-12-01); they're still in the early commits' history. The measurements below were taken from them.
 
 An iPhone lock screen, Thursday Jan 15:
 
@@ -111,7 +114,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Workflow: GitHub Flow** with issues, milestones, PRs and releases (§9). Chosen to build the user's GitHub profile and teach good practice. |
 
 | 2026-11-28 | **Rendering by code confirmed** (Kotlin renderer). Pre-made images used only as a visual test. |
-| 2026-11-28 | **Repo is private while building, then made public at launch. No license** (code visible but not reusable). |
+| 2026-11-28 | **Repo is private while building, then made public at launch. No license** (code visible but not reusable). Changed on 2026-12-01: public a month early (see below). |
 | 2026-11-28 | **Launch target: before 2027-01-01.** The message: motivation for the new year, don't waste time. |
 | 2026-11-28 | **The name should carry motivation** (candidates in §10). |
 
@@ -123,7 +126,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Design change after seeing it on the lock screen:** past days in **soft white** `#E6E6E6` (pure white is harsh on AMOLED at night), only today in red; grid **enlarged 1.45×** (option C of 4 mockups shown on the phone). |
 | 2026-11-28 | **Footer clear of the fingerprint sensor:** the footer sat on the S20 FE's in-display sensor. Below the sensor there's no room, so we switched to a **17-column grid** (option C of 3 mockups: A = footer above the grid, B = smaller 15-column grid), with grid and footer **centered in a safe band from 23.3% to 86% of the height**. |
 | 2026-11-28 | **Keep the start, shrink the dots:** the footer overlapped the lock screen's charging info, so the first row stays at 27.65%, the dots are 10% smaller (still 17 columns), and everything ends above 78%. |
-| 2026-11-28 | **Second design, "Months"** (`References/image2.png`): 12 mini month calendars. **Both designs are offered** (Dots / Months picker). **The week starts by the device's region.** Built **before** the auto-update, which moves to v0.5.0. |
+| 2026-11-28 | **Second design, "Months"** (second reference image): 12 mini month calendars. **Both designs are offered** (Dots / Months picker). **The week starts by the device's region.** Built **before** the auto-update, which moves to v0.5.0. |
 | 2026-11-28 | **One footer for both designs:** the Months design uses the Dots footer (`33 days left · 90% complete`) instead of the compact `33d left · 90%`. |
 | 2026-11-28 | **Themes (v0.6.0), mix-and-match:** 10 backgrounds in two families (dark / light), 5 textures as a **separate choice**, 8 accents for today's dot and the footer. **Past days always neutral** (soft white on dark, near-black on light). Mockups approved by the user. |
 | 2026-11-28 | **"Dots" renamed to "Year"** (picker: Year / Months), because both designs are made of dots. Renamed in code too (`YEAR`, id `"year"`); a saved `"dots"` still reads as Year. |
@@ -137,6 +140,8 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-12-01 | **#49 closed as not planned:** on wide screens (Z Fold inner) the Footer switch is the workaround for the oversized footer. |
 | 2026-12-01 | **Repo renamed `commit-365` → `commit-wallpaper`** (matches the store title, self-explanatory, searchable). |
 | 2026-12-01 | **Play Console account created:** personal account, identity verified, 12+ testers lined up. The closed test is the path to production (§11). |
+| 2026-12-01 | **Repo goes public now instead of at launch,** so the privacy policy can live in it (`docs/`, served by GitHub Pages) instead of in a separate repo. Go-public checklist: no secrets in the history; the reference images removed (other people's designs); the personal email removed from this file (old commits keep it as their author email, which the user chose to keep); README rewritten with our own renders (#47). **Still no license:** the README says all rights reserved. |
+| 2026-12-01 | **Privacy policy and Play listing use a new support email,** `backgaragestudio@gmail.com`, not the personal one. |
 | 2026-12-01 | **First-run onboarding (#44), slimmed down after the layout controls:** swipeable cards, each a picture (real renders in a phone frame, or a drawn settings page) and a few lines: what it does, the midnight update + on-time permission, **Samsung only** "keep it awake", the Layout tab, **Pixel only** the small-clock tip. The lock / home / both choice was dropped from it (the Set wallpaper dialog asks). Details in §24. |
 | 2026-11-28 | **Editor layout for the main screen** (option A of three, approved from on-phone mockups): big preview, Year / Months, one Background / Texture / Color switcher shared with full screen, Set wallpaper → dialog; daily-update settings behind ⚙. Replaces the long scrolling list. |
 
@@ -241,13 +246,16 @@ Brand idea: every dot is a day you can't get back.
 
 ## 12. Repo visibility notes
 
-- Making the repo public later shows **all** history: commits with their original dates, branches, PRs,
-  issues, milestones and releases.
-- While private, the contribution graph shows anonymous squares only if "Include private contributions"
-  is turned on in the profile settings. Once public, the full details appear.
-- The git commit email (`muazzamshafiq11@gmail.com`) is the verified primary email on the GitHub account,
-  so the commits are credited to the user.
-- Never commit secrets (signing keystore, keys). They would become public at launch.
+- **Public since 2026-12-01.** All history is visible: commits with their original dates, branches, PRs, issues,
+  milestones and releases.
+- The git commit email is the verified primary email on the GitHub account, so the commits are credited to the user.
+  It's visible on every commit; the user chose to keep it rather than switch to the GitHub noreply address.
+- **Never commit secrets** (signing keystore, `credentials.json`, keys). GitHub's secret scanning and push protection
+  watch the public repo, but a pushed secret must be treated as leaked and rotated.
+- **Keep the GitHub Pages site working:** the Play listing links to the privacy policy at
+  `https://muazzamshafiq.github.io/commit-wallpaper/privacy/`. Making the repo private again (on a free account) or
+  renaming it would break that link.
+- **No license:** all rights reserved (see the README).
 
 ## 8. Milestones
 
@@ -337,7 +345,7 @@ Chosen to keep a full development history, show good practice on the user's prof
 
 ## 16. Months design (v0.4.0)
 
-- **Reference** (`References/image2.png`, an iPhone mockup on Sun 4 Jan 2026): 12 mini calendars in a 3 × 4 grid
+- **Reference** (the second reference image, an iPhone mockup on Sun 4 Jan 2026): 12 mini calendars in a 3 × 4 grid
   (Jan Feb Mar / Apr May Jun / …), each a 7-column week grid with a small grey month name above it. Past days are
   white, today is orange-red, future days are grey. Its footer was compact (`361d left · 1%`), but **at the user's
   request both designs use the Dots footer** (`361 days left · 1% complete`) since v0.4.1.

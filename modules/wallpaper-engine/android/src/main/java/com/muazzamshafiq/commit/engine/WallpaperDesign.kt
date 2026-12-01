@@ -2,10 +2,10 @@ package com.muazzamshafiq.commit.engine
 
 /** Which wallpaper design to draw. [id] is the value shared with JS and stored in settings. */
 enum class WallpaperDesign(val id: String) {
-  /** The whole year in one grid of dots (References/image1.png). */
+  /** The whole year in one grid of dots (reference: CONTEXT.md §2). */
   YEAR("year"),
 
-  /** Twelve mini month calendars (References/image2.png). */
+  /** Twelve mini month calendars (reference: CONTEXT.md §16). */
   MONTHS("months");
 
   companion object {

@@ -25,7 +25,7 @@ data class WallpaperLayout(
 )
 
 /**
- * Started from the reference wallpaper (References/image1.png, 15 columns), then shaped by
+ * Started from the reference wallpaper (CONTEXT.md §2, 15 columns), then shaped by
  * testing on a real lock screen:
  * - 17 columns at ~78% of the width: big dots, but a grid short enough (22 rows) to leave
  *   room for the footer below it.
