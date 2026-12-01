@@ -33,6 +33,8 @@ type Props = {
   disabled?: boolean;
   /** Tighter spacing, for the full-screen panel that must stay below the wallpaper's footer. */
   dense?: boolean;
+  /** The tab shown first. Defaults to Background. */
+  initialTab?: ThemeTab;
 };
 
 /**
@@ -50,8 +52,9 @@ export function ThemeSwitcher({
   textureSamples,
   disabled,
   dense,
+  initialTab = 'background',
 }: Props) {
-  const [tab, setTab] = useState<ThemeTab>('background');
+  const [tab, setTab] = useState<ThemeTab>(initialTab);
   const [rowWidth, setRowWidth] = useState(0);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const family = familyOf(catalog, theme);
