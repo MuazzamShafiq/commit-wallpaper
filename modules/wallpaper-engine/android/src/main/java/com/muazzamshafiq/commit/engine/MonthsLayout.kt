@@ -3,7 +3,7 @@ package com.muazzamshafiq.commit.engine
 import kotlin.math.min
 
 /**
- * The Months design (References/image2.png): twelve mini calendars in a 3 × 4 grid. Each month is
+ * The Months design (reference: CONTEXT.md §16): twelve mini calendars in a 3 × 4 grid. Each month is
  * a 7-column week grid with days under their weekday. Proportions measured from the reference;
  * the safe area is shared with the Year design so both clear the clock, charging info and
  * fingerprint sensor.
