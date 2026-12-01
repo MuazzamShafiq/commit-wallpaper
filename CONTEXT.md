@@ -115,7 +115,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-28 | **Launch target: before 2027-01-01.** The message: motivation for the new year, don't waste time. |
 | 2026-11-28 | **The name should carry motivation** (candidates in §10). |
 
-| 2026-11-28 | **Name: Commit.** Repo `commit-365` (private). |
+| 2026-11-28 | **Name: Commit.** Repo `commit-365` (private); renamed to `commit-wallpaper` on 2026-12-01. |
 
 | 2026-11-28 | **Store title `Commit: Days Left Wallpaper`, package ID `com.muazzamshafiq.commit`.** |
 | 2026-11-28 | **No GitHub project board.** The user found it not useful enough; issues, milestones and PRs are enough. |
@@ -134,6 +134,8 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-11-30 | **Option to hide the footer (#51)** for a dots-only look; it also helps on home screens. A Footer switch in the Layout tab, on by default. Hiding it doesn't move the dots. |
 | 2026-11-30 | **#42 closed without merging its tooling:** the phone mockups and a real Pixel check (§23) were the input for the layout controls. The findings are kept here; the Pixel small-clock tip goes into onboarding (#44). |
 | 2026-12-01 | **#49 closed as not planned:** on wide screens (Z Fold inner) the Footer switch is the workaround for the oversized footer. |
+| 2026-12-01 | **Repo renamed `commit-365` → `commit-wallpaper`** (matches the store title, self-explanatory, searchable). |
+| 2026-12-01 | **Play Console account created:** personal account, identity verified, 12+ testers lined up. The closed test is the path to production (§11). |
 | 2026-12-01 | **First-run onboarding (#44), slimmed down after the layout controls:** swipeable cards, each a picture (real renders in a phone frame, or a drawn settings page) and a few lines: what it does, the midnight update + on-time permission, **Samsung only** "keep it awake", the Layout tab, **Pixel only** the small-clock tip. The lock / home / both choice was dropped from it (the Set wallpaper dialog asks). Details in §24. |
 | 2026-11-28 | **Editor layout for the main screen** (option A of three, approved from on-phone mockups): big preview, Year / Months, one Background / Texture / Color switcher shared with full screen, Set wallpaper → dialog; daily-update settings behind ⚙. Replaces the long scrolling list. |
 
@@ -165,7 +167,9 @@ but a plain "Commit" would be hard to find in search, so the store title needs a
   - It's the app's unique ID across Android. It appears in the Play Store URL (`...details?id=<package>`), on the phone
     (Settings → Apps, app data folders), in Expo `app.json` → `android.package`, and as `applicationId` in Gradle.
   - Changing it later means a brand-new app listing, which loses installs, reviews and users.
-- **GitHub repo:** `commit-365` (private until launch)
+- **GitHub repo:** `commit-wallpaper` (private until launch). Renamed from `commit-365` on 2026-12-01: "365" was
+  left from the working title and is wrong in leap years, and a bare `commit` reads like a git tool and can't be
+  found in search. GitHub redirects the old name; never create a new repo called `commit-365`, or the redirect stops.
 
 **Market gap:** year-progress dot wallpapers already exist on **iOS** (e.g. "Daily - Life Calendar",
 "Year Progress: Widget"), using Shortcuts. No Android app found that sets the wallpaper automatically.
@@ -228,7 +232,10 @@ Brand idea: every dot is a day you can't get back.
   14 days in a row** before they can publish to production. Production review then takes a few days
   more. (Policy as of Claude's latest info. Verify in Play Console.)
 - So the closed test must start by about **2026-12-10** to make 2027-01-01.
-- To do now: create the Play Console account ($25 one-time, identity check can take days) and line up 12+ testers.
+- **Done (2026-12-01):** Play Console account created (personal), identity verified, 12+ testers lined up.
+- **Before the closed test:** Play Console's "Set up your app" tasks (app access, ads, content rating, target
+  audience, Data safety, privacy policy URL, store listing) must be complete, so the privacy policy (#45) and listing
+  assets (#46) come first. Aim to start the test around 2026-12-04/05 for a buffer before the 12-10 deadline.
 - Fallback: publish the APK on GitHub Releases or the website for New Year if Play approval is late.
 
 ## 12. Repo visibility notes
