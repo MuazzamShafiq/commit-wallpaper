@@ -9,6 +9,13 @@ export type RenderOptions = {
   day?: number;
   /** Which design to render. Defaults to the saved design. */
   design?: WallpaperDesign;
+  /**
+   * Keeps this render apart from the editor's preview, so several can be shown at once (letters,
+   * digits and dashes). Each slot keeps only its latest render.
+   */
+  slot?: string;
+  /** Renders at this fraction of the screen size (0.1–1), for small pictures. Defaults to 1. */
+  scale?: number;
 } & Partial<ThemeChoice> &
   Partial<LayoutChoice>;
 
@@ -62,7 +69,24 @@ export type EngineSettings = ThemeChoice &
     firstDayOfWeek: number;
     /** yyyy-MM-dd of the last successful update, or null if never applied. */
     lastAppliedDate: string | null;
+    /** True once the first-run intro has been finished or skipped. */
+    onboardingDone: boolean;
   };
+
+/**
+ * The phone's maker (lowercase, e.g. "samsung", "google"), Android API level, and whether the clock
+ * is set to 24-hour time.
+ */
+export type DeviceInfo = {
+  manufacturer: string;
+  brand: string;
+  model: string;
+  sdkInt: number;
+  is24Hour: boolean;
+};
+
+/** System settings pages the app can open. */
+export type SettingsPage = 'app-info' | 'display';
 
 export type AppliedWallpaper = {
   target: WallpaperTarget;
@@ -97,6 +121,9 @@ export type SetWallpaperOptions = ThemeChoice &
 type WallpaperEngineNativeModule = {
   getScreenSize(): ScreenSize;
   getSettings(): EngineSettings;
+  setOnboardingDone(done: boolean): void;
+  getDeviceInfo(): DeviceInfo;
+  openSystemSettings(page: SettingsPage): void;
   getThemeCatalog(): ThemeCatalog;
   getSystemBarInsets(): { top: number; bottom: number };
   renderTextureSamples(backgroundId: string): Promise<Record<string, string>>;
@@ -121,6 +148,21 @@ export function getScreenSize(): ScreenSize {
 /** Saved target, design, theme, layout and last update date (stored natively for the background job). */
 export function getSettings(): EngineSettings {
   return WallpaperEngine.getSettings();
+}
+
+/** Marks the first-run intro as seen (true), or brings it back on the next launch (false). */
+export function setOnboardingDone(done: boolean): void {
+  WallpaperEngine.setOnboardingDone(done);
+}
+
+/** The phone's maker and Android version, so the intro shows only the tips that apply. */
+export function getDeviceInfo(): DeviceInfo {
+  return WallpaperEngine.getDeviceInfo();
+}
+
+/** Opens this app's App info page ("app-info") or the Display settings ("display"). */
+export function openSystemSettings(page: SettingsPage): void {
+  WallpaperEngine.openSystemSettings(page);
 }
 
 /** Renders today's wallpaper with the chosen design, theme and layout and applies it to the lock screen, home screen or both. */
