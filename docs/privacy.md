@@ -57,4 +57,4 @@ is public in the app's [source repository](https://github.com/MuazzamShafiq/comm
 
 ## Contact
 
-Questions about privacy: **SUPPORT_EMAIL**
+Questions about privacy: [backgaragestudio@gmail.com](mailto:backgaragestudio@gmail.com)
