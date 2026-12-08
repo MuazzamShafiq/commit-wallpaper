@@ -598,3 +598,22 @@ Restyled before taking the Play Store screenshots; what's on screen and where st
   **opacity on a View fades each child separately** (an icon's mask showed through), so dim icons by color instead.
 - **Dev builds:** the Expo dev-menu button floats over the screen (it covered our ⚙ at first; drag it aside), and a
   JS reload can open Android's "Appear on top" settings for Commit. Neither exists in release builds.
+
+## 26. Play Store listing assets (v0.7.0, #46)
+
+- **Text and policy answers:** `store/listing.md` (title, short and full description, store settings, content rating,
+  target audience 13+, Data safety "no data collected", exact-alarm note).
+- **Screenshots:** six 1080×1920 PNGs in `store/screenshots/`, built by `scripts/make-store-assets.py` (Pillow, Inter
+  from `node_modules/expo-dev-menu`). Captions on top; a phone frame that runs off the bottom edge; a soft glow in each
+  shot's accent. Lock-screen shots are **real renders** with a drawn "8:00 / Friday, 8 May" clock; app shots are
+  release-build screenshots with the status bar repainted and Samsung's edge-panel handle hidden.
+- **Feature graphic:** `store/feature-graphic.png`, the dot-grid wordmark and tagline beside a real year grid.
+- **How the renders were made:** debug build → set the theme → Settings › Dev tools › **2026** renders every day of
+  the year; the files are pulled with `adb exec-out run-as com.muazzamshafiq.commit cat cache/renders/2026/day-128.png`.
+  **Only about 32 rendered files survive** (older ones are deleted as it goes), so copy the day you want on the device
+  the moment the next one appears. Each tap queues a full-year render; wait for one to finish before the next.
+- **Samsung ignores SystemUI demo mode** (`com.android.systemui.demo`), so a clean status bar has to be drawn on.
+- **Tapping by label:** `uiautomator dump` lists RN `Text` as views with `text` and `bounds`, handy for scripted taps.
+  In Git Bash, set `MSYS_NO_PATHCONV=1` or `/sdcard/...` turns into a Windows path.
+- **Phone state afterwards:** a local `assembleRelease` build (debug-signed, so it installs over the debug build and
+  keeps settings; no Metro needed). An EAS build needs an uninstall first (different key).
