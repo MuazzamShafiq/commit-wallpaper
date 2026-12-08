@@ -589,6 +589,11 @@ Restyled before taking the Play Store screenshots; what's on screen and where st
 - **Set wallpaper button:** accent tint (15%, 26% pressed) with an accent border and accent text, 52 dp tall.
 - **Layout row:** the S20 FE is **360 dp wide** (density 480), and the row needed ~407 dp, so Reset was cut off. Now
   each stepper is one pill (− value +), and Reset is a round icon button with a label under it like the others.
+- **Set wallpaper dialog:** the three choices are tiles with small phones showing the **real render**: under a
+  "12:00" lock clock, under two rows of app icons and a dock, or both (overlapped). The clock and icons turn dark on
+  light backgrounds, like Android's. The selected tile gets an accent tint, border and ✓ badge; the main button names
+  the action ("Set on lock screen") and turns into "✓ Wallpaper set" before the dialog closes. It fades and scales in.
+  Icon sizes are computed from the phone's width: percentage sizes collapsed to nothing in that absolute group.
 - **Android gotchas met here:** a Pressable with a **borderless `android_ripple` loses its `backgroundColor`**;
   **opacity on a View fades each child separately** (an icon's mask showed through), so dim icons by color instead.
 - **Dev builds:** the Expo dev-menu button floats over the screen (it covered our ⚙ at first; drag it aside), and a
