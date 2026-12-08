@@ -36,6 +36,7 @@ import { Onboarding } from './src/components/Onboarding';
 import { SegmentedControl } from './src/components/SegmentedControl';
 import { SetWallpaperDialog } from './src/components/SetWallpaperDialog';
 import { SettingsSheet } from './src/components/SettingsSheet';
+import { familyOf } from './src/components/ThemeOptions';
 import { ThemeSwitcher } from './src/components/ThemeSwitcher';
 import { WallpaperPreview } from './src/components/WallpaperPreview';
 import { GearIcon } from './src/components/Icons';
@@ -248,6 +249,8 @@ function Editor() {
             onConfirm={apply}
             errorMessage={error}
             onDismiss={() => setDialogOpen(false)}
+            preview={preview}
+            lightWallpaper={familyOf(catalog, theme) === 'light'}
           />
         )}
 

@@ -25,6 +25,7 @@ import { colors } from '../theme/colors';
 import { CheckIcon, CloseIcon } from './Icons';
 import { SegmentedControl } from './SegmentedControl';
 import { SetWallpaperDialog } from './SetWallpaperDialog';
+import { familyOf } from './ThemeOptions';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 /** A downward swipe longer than this closes the preview. */
@@ -190,6 +191,8 @@ export function FullScreenPreview({
           onConfirm={onSetWallpaper}
           errorMessage={errorMessage}
           onDismiss={() => setDialogOpen(false)}
+          preview={preview}
+          lightWallpaper={familyOf(catalog, theme) === 'light'}
         />
       )}
     </Modal>
