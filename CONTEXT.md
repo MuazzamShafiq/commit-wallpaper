@@ -593,4 +593,3 @@ Restyled before taking the Play Store screenshots; what's on screen and where st
   **opacity on a View fades each child separately** (an icon's mask showed through), so dim icons by color instead.
 - **Dev builds:** the Expo dev-menu button floats over the screen (it covered our ⚙ at first; drag it aside), and a
   JS reload can open Android's "Appear on top" settings for Commit. Neither exists in release builds.
-
