@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { WallpaperTarget } from '../../modules/wallpaper-engine';
+import { textOn, useAccent } from '../theme/accent';
 import { colors } from '../theme/colors';
 
 const TARGETS: { value: WallpaperTarget; label: string }[] = [
@@ -35,6 +36,7 @@ export function SetWallpaperDialog({
   errorMessage,
   onDismiss,
 }: Props) {
+  const accent = useAccent();
   const [state, setState] = useState<'idle' | 'applying' | 'done' | 'failed'>('idle');
 
   useEffect(() => {
@@ -72,8 +74,8 @@ export function SetWallpaperDialog({
                 onPress={() => onTargetChange(t.value)}
                 style={styles.option}
               >
-                <View style={[styles.radio, selected && styles.radioSelected]}>
-                  {selected && <View style={styles.radioDot} />}
+                <View style={[styles.radio, selected && { borderColor: accent }]}>
+                  {selected && <View style={[styles.radioDot, { backgroundColor: accent }]} />}
                 </View>
                 <Text style={styles.optionText}>{t.label}</Text>
               </Pressable>
@@ -97,12 +99,16 @@ export function SetWallpaperDialog({
             accessibilityRole="button"
             disabled={busy}
             onPress={confirm}
-            style={({ pressed }) => [styles.confirm, (pressed || busy) && styles.pressed]}
+            style={({ pressed }) => [
+              styles.confirm,
+              { backgroundColor: accent },
+              (pressed || busy) && styles.pressed,
+            ]}
           >
             {state === 'applying' ? (
-              <ActivityIndicator color={colors.textPrimary} size="small" />
+              <ActivityIndicator color={textOn(accent)} size="small" />
             ) : (
-              <Text style={styles.confirmText}>Set</Text>
+              <Text style={[styles.confirmText, { color: textOn(accent) }]}>Set</Text>
             )}
           </Pressable>
         </View>
@@ -152,14 +158,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  radioSelected: {
-    borderColor: colors.accent,
-  },
   radioDot: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: colors.accent,
   },
   optionText: {
     color: colors.textPrimary,
@@ -189,7 +191,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   confirm: {
-    backgroundColor: colors.accent,
     borderRadius: 12,
     minWidth: 90,
     height: 42,
@@ -201,7 +202,6 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   confirmText: {
-    color: colors.textPrimary,
     fontSize: 15,
     fontWeight: '700',
   },

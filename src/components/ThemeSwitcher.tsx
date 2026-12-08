@@ -2,6 +2,7 @@ import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { LayoutChoice, ThemeCatalog, ThemeChoice } from '../../modules/wallpaper-engine';
+import { useAccent, withAlpha } from '../theme/accent';
 import { colors } from '../theme/colors';
 import { LayoutControls } from './LayoutControls';
 import { familyOf } from './ThemeOptions';
@@ -20,6 +21,30 @@ const TABS: { value: ThemeTab; label: string }[] = [
 /** Width of one option (visual + label). Colors are narrower so all eight fit on one row. */
 const ITEM_WIDTH: Record<OptionTab, number> = { background: 56, texture: 60, accent: 41 };
 
+/** Smallest and largest space between options when the row has to scroll. */
+const MIN_GAP = 6;
+const MAX_GAP = 24;
+/** Width of the soft fade at a row edge that has more options beyond it. */
+const FADE_WIDTH = 28;
+
+/**
+ * Space between options. If they all fit, they're spread evenly. If not, the gap is chosen so the
+ * option at the right edge is cut exactly in half: a clear sign that the row scrolls, instead of a
+ * label clipped at a random spot.
+ */
+function rowSpacing(count: number, itemWidth: number, rowWidth: number, inset: number) {
+  const inner = rowWidth - 2 * inset;
+  if (count * itemWidth <= inner) {
+    return { fits: true, gap: Math.min(20, (inner - count * itemWidth) / Math.max(1, count - 1)) };
+  }
+  // Option k's center sits on the right edge: inset + k * (itemWidth + gap) + itemWidth / 2 = rowWidth.
+  for (let k = count - 1; k >= 1; k--) {
+    const gap = (rowWidth - inset - itemWidth / 2) / k - itemWidth;
+    if (gap >= MIN_GAP) return { fits: false, gap: Math.min(gap, MAX_GAP) };
+  }
+  return { fits: false, gap: MIN_GAP };
+}
+
 type Option = { id: string; label: string; color?: string; image?: string; backdrop?: string };
 
 type Props = {
@@ -35,6 +60,10 @@ type Props = {
   dense?: boolean;
   /** The tab shown first. Defaults to Background. */
   initialTab?: ThemeTab;
+  /** How far the option row may run past the switcher's sides, to reach the screen or panel edge. */
+  bleed?: number;
+  /** The color behind the switcher, which the row's edges fade into. */
+  fadeColor?: string;
 };
 
 /**
@@ -53,9 +82,15 @@ export function ThemeSwitcher({
   disabled,
   dense,
   initialTab = 'background',
+  bleed = 0,
+  fadeColor = colors.background,
 }: Props) {
+  const accent = useAccent();
   const [tab, setTab] = useState<ThemeTab>(initialTab);
   const [rowWidth, setRowWidth] = useState(0);
+  // The row's scroll position as last reported, or null since the tab changed (the row then starts
+  // at the selected option, wherever it was before).
+  const [reportedX, setReportedX] = useState<number | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const family = familyOf(catalog, theme);
   const backdrop = catalog.backgrounds.find((b) => b.id === theme.background)?.color;
@@ -92,22 +127,46 @@ export function ThemeSwitcher({
     });
 
   const itemWidth = ITEM_WIDTH[optionTab];
-  const fits = rowWidth > 0 && options.length * itemWidth <= rowWidth;
-  const gap = fits
-    ? Math.min(20, (rowWidth - options.length * itemWidth) / Math.max(1, options.length - 1))
-    : 4;
+  const { fits, gap } =
+    rowWidth > 0
+      ? rowSpacing(options.length, itemWidth, rowWidth, bleed)
+      : { fits: false, gap: MIN_GAP };
 
-  // Bring the selected option into view when the tab changes.
+  // Where the row starts on a tab: the selected option centered, as far as the row can scroll.
+  const contentWidth = 2 * bleed + options.length * itemWidth + (options.length - 1) * gap;
+  const maxX = Math.max(0, contentWidth - rowWidth);
   const selectedIndex = options.findIndex((o) => o.id === selectedId);
+  const startX = fits
+    ? 0
+    : Math.min(
+        maxX,
+        Math.max(0, bleed + selectedIndex * (itemWidth + gap) - rowWidth / 2 + itemWidth / 2),
+      );
+
+  // Each tab gets a fresh row that starts at startX (contentOffset). On the very first layout the
+  // row's width isn't known yet, so scroll once it is, a frame later, after the row has its content.
   useEffect(() => {
-    if (tab === 'layout' || fits || rowWidth === 0) return;
-    const x = selectedIndex * (itemWidth + gap) - rowWidth / 2 + itemWidth / 2;
-    scroll.current?.scrollTo({ x: Math.max(0, x), animated: false });
-  }, [tab, rowWidth]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (fits || rowWidth === 0) return;
+    const frame = requestAnimationFrame(() =>
+      scroll.current?.scrollTo({ x: startX, animated: false }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [rowWidth]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fade an edge only while there are more options beyond it.
+  const scrollX = reportedX ?? startX;
+  const fadeLeft = !fits && scrollX > 1;
+  const fadeRight = !fits && scrollX < maxX - 1;
+
+  function showTab(next: ThemeTab) {
+    setTab(next);
+    setReportedX(null);
+  }
 
   return (
     <View style={[styles.container, dense && styles.containerDense]}>
       <View style={styles.tabs} accessibilityRole="tablist">
+        <View style={styles.tabsBaseline} />
         {TABS.map((t) => {
           const selected = t.value === tab;
           return (
@@ -115,50 +174,87 @@ export function ThemeSwitcher({
               key={t.value}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              onPress={() => setTab(t.value)}
-              style={[styles.tab, dense && styles.tabDense, selected && styles.tabSelected]}
+              onPress={() => showTab(t.value)}
+              android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+              style={styles.tab}
             >
-              <Text numberOfLines={1} style={[styles.tabText, selected && styles.tabTextSelected]}>
-                {t.label}
-              </Text>
+              <View style={[styles.tabLabel, dense && styles.tabLabelDense]}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.tabText, selected && styles.tabTextSelected]}
+                >
+                  {t.label}
+                </Text>
+                {selected && <View style={[styles.indicator, { backgroundColor: accent }]} />}
+              </View>
             </Pressable>
           );
         })}
       </View>
 
       {tab === 'layout' ? (
-        <View style={[styles.row, dense && styles.rowDense]}>
+        <View style={[styles.row, dense && styles.rowDense, { marginHorizontal: -bleed }]}>
           <LayoutControls
             layout={layout}
             limits={catalog.layout}
             onChange={onLayoutChange}
             disabled={disabled}
+            inset={bleed}
           />
         </View>
       ) : (
-        <ScrollView
-          ref={scroll}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
-          style={[styles.row, dense && styles.rowDense]}
-          contentContainerStyle={[styles.rowContent, { gap }, fits && styles.rowContentFits]}
-          accessibilityRole="radiogroup"
-        >
-          {options.map((o) => (
-            <OptionItem
-              key={o.id}
-              option={o}
-              width={itemWidth}
-              square={optionTab === 'texture'}
-              selected={o.id === selectedId}
-              disabled={disabled}
-              onPress={() => select(o.id)}
-            />
-          ))}
-        </ScrollView>
+        <View style={[styles.row, dense && styles.rowDense, { marginHorizontal: -bleed }]}>
+          <ScrollView
+            key={tab}
+            ref={scroll}
+            contentOffset={{ x: startX, y: 0 }}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
+            onScroll={(e) => setReportedX(e.nativeEvent.contentOffset.x)}
+            scrollEventThrottle={16}
+            contentContainerStyle={[
+              styles.rowContent,
+              { gap, paddingHorizontal: bleed },
+              fits && styles.rowContentFits,
+            ]}
+            accessibilityRole="radiogroup"
+          >
+            {options.map((o) => (
+              <OptionItem
+                key={o.id}
+                option={o}
+                width={itemWidth}
+                square={optionTab === 'texture'}
+                selected={o.id === selectedId}
+                disabled={disabled}
+                onPress={() => select(o.id)}
+              />
+            ))}
+          </ScrollView>
+          {fadeLeft && <EdgeFade side="left" color={fadeColor} />}
+          {fadeRight && <EdgeFade side="right" color={fadeColor} />}
+        </View>
       )}
     </View>
+  );
+}
+
+/** A soft fade into the background at one end of the option row. */
+function EdgeFade({ side, color }: { side: 'left' | 'right'; color: string }) {
+  const solid = color.startsWith('#') ? withAlpha(color, 1) : color;
+  const clear = solid.replace(/,\s*[\d.]+\)$/, ',0)');
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.fade,
+        side === 'left' ? styles.fadeLeft : styles.fadeRight,
+        {
+          backgroundImage: `linear-gradient(to ${side === 'left' ? 'left' : 'right'}, ${clear}, ${solid})`,
+        },
+      ]}
+    />
   );
 }
 
@@ -215,27 +311,35 @@ const SIZE = 32;
 
 const styles = StyleSheet.create({
   container: {
-    gap: 12,
+    gap: 14,
   },
   containerDense: {
-    gap: 6,
+    gap: 8,
   },
   tabs: {
     flexDirection: 'row',
-    gap: 6,
+  },
+  // The thin line the tabs sit on; the selected tab's indicator is drawn over it.
+  tabsBaseline: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 1,
+    backgroundColor: colors.hairline,
   },
   tab: {
     flex: 1,
-    paddingVertical: 7,
-    paddingHorizontal: 2,
-    borderRadius: 10,
     alignItems: 'center',
   },
-  tabDense: {
-    paddingVertical: 5,
+  tabLabel: {
+    paddingTop: 10,
+    paddingBottom: 11,
+    paddingHorizontal: 2,
   },
-  tabSelected: {
-    backgroundColor: colors.dotFuture,
+  tabLabelDense: {
+    paddingTop: 6,
+    paddingBottom: 8,
   },
   tabText: {
     color: colors.textMuted,
@@ -245,13 +349,34 @@ const styles = StyleSheet.create({
   tabTextSelected: {
     color: colors.textPrimary,
   },
+  // As wide as the label, with rounded top corners (Material tabs).
+  indicator: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 3,
+    borderTopLeftRadius: 3,
+    borderTopRightRadius: 3,
+  },
   // Fixed height, so the switcher keeps its size on every tab.
   row: {
     height: 66,
-    flexGrow: 0,
   },
   rowDense: {
     height: 62,
+  },
+  fade: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: FADE_WIDTH,
+  },
+  fadeLeft: {
+    left: 0,
+  },
+  fadeRight: {
+    right: 0,
   },
   rowContent: {
     alignItems: 'flex-start',

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import type { AutoUpdateStatus } from '../../modules/wallpaper-engine';
+import { useAccent } from '../theme/accent';
 import { colors } from '../theme/colors';
 
 type Props = {
@@ -59,6 +60,7 @@ function describeLastUpdate(log: string[]): string | null {
 
 /** The daily midnight update: on/off, when it runs next, and the exact-alarm permission. */
 export function AutoUpdateCard({ status, onToggle, onAllowExactAlarms }: Props) {
+  const accent = useAccent();
   const needsExactAlarms = status.enabled && status.active && !status.exactAlarmsAllowed;
 
   return (
@@ -69,7 +71,7 @@ export function AutoUpdateCard({ status, onToggle, onAllowExactAlarms }: Props) 
           accessibilityLabel="Update every day at midnight"
           value={status.enabled}
           onValueChange={onToggle}
-          trackColor={{ false: colors.dotFuture, true: colors.accent }}
+          trackColor={{ false: colors.dotFuture, true: accent }}
           thumbColor={colors.textPrimary}
         />
       </View>

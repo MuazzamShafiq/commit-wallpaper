@@ -2,14 +2,17 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import type { LayoutChoice, LayoutLimits } from '../../modules/wallpaper-engine';
+import { useAccent } from '../theme/accent';
 import { colors } from '../theme/colors';
-import { ChevronIcon, MinusIcon, PlusIcon } from './Icons';
+import { ChevronIcon, MinusIcon, PlusIcon, ResetIcon } from './Icons';
 
 type Props = {
   layout: LayoutChoice;
   limits: LayoutLimits;
   onChange: (layout: LayoutChoice) => void;
   disabled?: boolean;
+  /** Space before the first and after the last control, when the row runs to the screen edge. */
+  inset?: number;
 };
 
 /** "↑ 3" / "↓ 2" for the position, in percent of the screen height. */
@@ -28,7 +31,8 @@ function positionSpoken(offset: number): string {
  * the other tabs' option rows, so the switcher keeps its size. Spread evenly when it fits; on narrow
  * screens the row scrolls, like the option rows. Each change re-renders the preview.
  */
-export function LayoutControls({ layout, limits, onChange, disabled }: Props) {
+export function LayoutControls({ layout, limits, onChange, disabled, inset = 0 }: Props) {
+  const accent = useAccent();
   const { size, offset, footer } = layout;
   const isDefault =
     size === limits.defaultSize &&
@@ -45,7 +49,7 @@ export function LayoutControls({ layout, limits, onChange, disabled }: Props) {
       horizontal
       showsHorizontalScrollIndicator={false}
       style={styles.scroll}
-      contentContainerStyle={styles.row}
+      contentContainerStyle={[styles.row, { paddingHorizontal: inset }]}
     >
       <Stepper
         label="Size"
@@ -90,7 +94,7 @@ export function LayoutControls({ layout, limits, onChange, disabled }: Props) {
             value={footer}
             onValueChange={(value) => onChange({ ...layout, footer: value })}
             disabled={disabled}
-            trackColor={{ false: colors.dotFuture, true: colors.accent }}
+            trackColor={{ false: colors.dotFuture, true: accent }}
             thumbColor={colors.textPrimary}
           />
         </View>
@@ -109,14 +113,17 @@ export function LayoutControls({ layout, limits, onChange, disabled }: Props) {
               footer: limits.defaultFooter,
             })
           }
-          style={({ pressed }) => [
-            styles.reset,
-            isDefault && styles.inactive,
-            pressed && styles.pressed,
-          ]}
+          hitSlop={4}
+          style={({ pressed }) => [styles.reset, pressed && styles.pressed]}
         >
-          <Text style={styles.resetText}>Reset</Text>
+          {/* Dimmed by color, not opacity: Android fades each child separately, which shows the mask. */}
+          <ResetIcon
+            size={15}
+            color={isDefault ? RESET_INACTIVE : colors.textPrimary}
+            maskColor={STEPPER_COLOR}
+          />
         </Pressable>
+        <Text style={styles.label}>Reset</Text>
       </View>
     </ScrollView>
   );
@@ -144,7 +151,7 @@ function Stepper({ label, value, spokenValue, decrease, increase, disabled }: St
         disabled={off}
         onPress={step.onPress}
         hitSlop={4}
-        style={({ pressed }) => [styles.button, off && styles.inactive, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.step, off && styles.inactive, pressed && styles.pressed]}
       >
         {step.icon}
       </Pressable>
@@ -170,6 +177,8 @@ function Stepper({ label, value, spokenValue, decrease, increase, disabled }: St
 }
 
 const HEIGHT = 32;
+const STEPPER_COLOR = '#1F1F1F';
+const RESET_INACTIVE = '#4D4D4D';
 
 const styles = StyleSheet.create({
   scroll: {
@@ -178,9 +187,9 @@ const styles = StyleSheet.create({
   row: {
     flexGrow: 1,
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
+    justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: 10,
+    gap: 8,
   },
   control: {
     height: HEIGHT,
@@ -191,15 +200,17 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingTop: 4,
   },
+  // One pill holding − value +, like a native stepper.
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  button: {
-    width: 34,
     height: HEIGHT,
-    borderRadius: 10,
-    backgroundColor: colors.dotFuture,
+    borderRadius: HEIGHT / 2,
+    backgroundColor: STEPPER_COLOR,
+  },
+  step: {
+    width: 32,
+    height: HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -210,7 +221,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   value: {
-    width: 46,
+    width: 40,
     textAlign: 'center',
     color: colors.textPrimary,
     fontSize: 14,
@@ -222,17 +233,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   reset: {
+    width: HEIGHT,
     height: HEIGHT,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.dotFuture,
+    borderRadius: HEIGHT / 2,
+    backgroundColor: STEPPER_COLOR,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  resetText: {
-    color: colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '600',
   },
 });
