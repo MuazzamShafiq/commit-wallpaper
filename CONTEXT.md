@@ -1,7 +1,7 @@
 # Wallpaper 365: Project Context
 
 Living notes from the concept discussion. Updated as decisions are made.
-Last updated: 2026-12-01
+Last updated: 2026-12-08
 
 ---
 
@@ -143,6 +143,7 @@ all 365 (and 366) days to PNGs so every day can be checked visually before relea
 | 2026-12-01 | **Repo goes public now instead of at launch,** so the privacy policy can live in it (`docs/`, served by GitHub Pages) instead of in a separate repo. Go-public checklist: no secrets in the history; the reference images removed (other people's designs); the personal email removed from this file (old commits keep it as their author email, which the user chose to keep); README rewritten with our own renders (#47). **Still no license:** the README says all rights reserved. |
 | 2026-12-01 | **Privacy policy and Play listing use a new support email,** `backgaragestudio@gmail.com`, not the personal one. |
 | 2026-12-01 | **First-run onboarding (#44), slimmed down after the layout controls:** swipeable cards, each a picture (real renders in a phone frame, or a drawn settings page) and a few lines: what it does, the midnight update + on-time permission, **Samsung only** "keep it awake", the Layout tab, **Pixel only** the small-clock tip. The lock / home / both choice was dropped from it (the Set wallpaper dialog asks). Details in §24. |
+| 2026-12-08 | **Editor polish before the store screenshots:** the app's highlights follow the chosen accent; a live dot-grid wordmark in the header; Material-style tabs; option rows run to the screen edge with a half-cut last swatch and edge fades; a tinted Set wallpaper button instead of the solid red slab; compact Layout row. Layout and behaviour unchanged. Details in §25. |
 | 2026-11-28 | **Editor layout for the main screen** (option A of three, approved from on-phone mockups): big preview, Year / Months, one Background / Texture / Color switcher shared with full screen, Set wallpaper → dialog; daily-update settings behind ⚙. Replaces the long scrolling list. |
 
 ## 7. Open questions
@@ -567,3 +568,33 @@ tooling was throwaway and wasn't merged; the layout controls (§22) are the answ
   the gesture. Keep this in mind for any other swipe UI.
 - **Tested on the S20 FE (2026-12-01):** all four cards (Samsung card shown, Pixel card not), Next, swipes both ways, Back
   (previous card), Skip and Start (flag saved), Open App info, and Show the intro again.
+
+## 25. Editor polish (v0.7.0)
+
+Restyled before taking the Play Store screenshots; what's on screen and where stayed the same.
+
+- **Accent-led UI:** `AccentContext` (`src/theme/accent.tsx`) holds the chosen accent's **dark-background shade**
+  (the app itself is dark), so the header mark, tab indicator, Set wallpaper button, the dialog's radio and Set
+  button, the full-screen ✓ and the switches all match the wallpaper being edited. `textOn()` picks black or white
+  text by contrast (black for all 8 accents). Error and warning text stays brand red (`colors.accent`).
+- **Header:** `Wordmark`: a 4×4 dot grid filled to today (today in the accent, like the app icon) next to a white
+  "Commit". The ⚙ text glyph became a drawn `GearIcon` in a round button with a hairline border.
+- **Tabs:** text tabs on a 1 dp baseline, an accent indicator under the selected one (as wide as its label, rounded
+  top), and a ripple.
+- **Option rows:** they run to the screen (or panel) edge via `bleed`. When they don't fit, `rowSpacing()` picks the gap
+  so the option at the right edge is cut exactly in half, and a fade (`backgroundImage: linear-gradient`, supported by
+  RN 0.88 without a library) shows on each side that has more. Each tab gets a fresh row (`key={tab}`) starting at the
+  selected option through `contentOffset`: a `scrollTo` right after a tab switch ran before the wider row was laid
+  out and Android clamped it to 0.
+- **Set wallpaper button:** accent tint (15%, 26% pressed) with an accent border and accent text, 52 dp tall.
+- **Layout row:** the S20 FE is **360 dp wide** (density 480), and the row needed ~407 dp, so Reset was cut off. Now
+  each stepper is one pill (− value +), and Reset is a round icon button with a label under it like the others.
+- **Set wallpaper dialog:** the three choices are tiles with small phones showing the **real render**: under a
+  "12:00" lock clock, under two rows of app icons and a dock, or both (overlapped). The clock and icons turn dark on
+  light backgrounds, like Android's. The selected tile gets an accent tint, border and ✓ badge; the main button names
+  the action ("Set on lock screen") and turns into "✓ Wallpaper set" before the dialog closes. It fades and scales in.
+  Icon sizes are computed from the phone's width: percentage sizes collapsed to nothing in that absolute group.
+- **Android gotchas met here:** a Pressable with a **borderless `android_ripple` loses its `backgroundColor`**;
+  **opacity on a View fades each child separately** (an icon's mask showed through), so dim icons by color instead.
+- **Dev builds:** the Expo dev-menu button floats over the screen (it covered our ⚙ at first; drag it aside), and a
+  JS reload can open Android's "Appear on top" settings for Commit. Neither exists in release builds.

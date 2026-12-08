@@ -20,10 +20,12 @@ import type {
   WallpaperTarget,
 } from '../../modules/wallpaper-engine';
 import { DESIGN_OPTIONS } from '../options';
+import { textOn, useAccent } from '../theme/accent';
 import { colors } from '../theme/colors';
 import { CheckIcon, CloseIcon } from './Icons';
 import { SegmentedControl } from './SegmentedControl';
 import { SetWallpaperDialog } from './SetWallpaperDialog';
+import { familyOf } from './ThemeOptions';
 import { ThemeSwitcher } from './ThemeSwitcher';
 
 /** A downward swipe longer than this closes the preview. */
@@ -78,6 +80,7 @@ export function FullScreenPreview({
   errorMessage,
   onClose,
 }: Props) {
+  const accent = useAccent();
   const [controlsVisible, setControlsVisible] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const screen = Dimensions.get('screen');
@@ -149,10 +152,10 @@ export function FullScreenPreview({
               accessibilityRole="button"
               accessibilityLabel="Set wallpaper"
               onPress={() => setDialogOpen(true)}
-              style={[styles.roundButton, styles.applyButton]}
+              style={[styles.roundButton, { backgroundColor: accent }]}
               hitSlop={12}
             >
-              <CheckIcon />
+              <CheckIcon color={textOn(accent)} />
             </Pressable>
           </View>
           {rendering && (
@@ -174,6 +177,8 @@ export function FullScreenPreview({
               textureSamples={textureSamples}
               disabled={applying}
               dense
+              bleed={PANEL_PADDING}
+              fadeColor={PANEL_COLOR}
             />
           </View>
         </>
@@ -186,11 +191,16 @@ export function FullScreenPreview({
           onConfirm={onSetWallpaper}
           errorMessage={errorMessage}
           onDismiss={() => setDialogOpen(false)}
+          preview={preview}
+          lightWallpaper={familyOf(catalog, theme) === 'light'}
         />
       )}
     </Modal>
   );
 }
+
+const PANEL_COLOR = 'rgba(12,12,12,0.86)';
+const PANEL_PADDING = 12;
 
 const styles = StyleSheet.create({
   root: {
@@ -213,9 +223,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  applyButton: {
-    backgroundColor: colors.accent,
-  },
   spinner: {
     position: 'absolute',
     alignSelf: 'center',
@@ -224,9 +231,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     right: 12,
-    backgroundColor: 'rgba(12,12,12,0.86)',
+    backgroundColor: PANEL_COLOR,
     borderRadius: 20,
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: PANEL_PADDING,
+    overflow: 'hidden',
   },
 });

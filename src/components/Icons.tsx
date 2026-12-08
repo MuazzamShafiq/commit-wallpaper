@@ -86,6 +86,90 @@ export function PlusIcon({ size = 16, color = '#FFFFFF' }: IconProps) {
   );
 }
 
+/** An eight-tooth gear: "settings". `holeColor` should match whatever is behind the icon. */
+export function GearIcon({
+  size = 20,
+  color = '#FFFFFF',
+  holeColor = '#000000',
+}: IconProps & { holeColor?: string }) {
+  const tooth = {
+    position: 'absolute' as const,
+    width: size * 0.24,
+    height: size,
+    borderRadius: size * 0.07,
+    backgroundColor: color,
+  };
+  const disc = (diameter: number, backgroundColor: string) => ({
+    position: 'absolute' as const,
+    width: diameter,
+    height: diameter,
+    borderRadius: diameter / 2,
+    backgroundColor,
+  });
+  return (
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      {[0, 45, 90, 135].map((angle) => (
+        <View key={angle} style={[tooth, { transform: [{ rotate: `${angle}deg` }] }]} />
+      ))}
+      <View style={disc(size * 0.74, color)} />
+      <View style={disc(size * 0.34, holeColor)} />
+    </View>
+  );
+}
+
+/**
+ * A three-quarter circle with an arrowhead, turning anticlockwise: "reset". `maskColor` should match
+ * whatever is behind the icon; it hides the ring's top-right quarter (one border color all round
+ * avoids the seams Android draws where differently colored borders meet).
+ */
+export function ResetIcon({
+  size = 16,
+  color = '#FFFFFF',
+  maskColor = '#000000',
+}: IconProps & { maskColor?: string }) {
+  const stroke = 2;
+  const head = size * 0.24;
+  return (
+    <View style={{ width: size, height: size }}>
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderWidth: stroke,
+          borderColor: color,
+        }}
+      />
+      <View
+        style={{
+          position: 'absolute',
+          left: size / 2,
+          top: -1,
+          width: size / 2 + 1,
+          height: size / 2 + 1,
+          backgroundColor: maskColor,
+        }}
+      />
+      {/* Arrowhead on the arc's end at three o'clock, pointing up. */}
+      <View
+        style={{
+          position: 'absolute',
+          left: size - stroke / 2 - head,
+          top: size / 2 - head * 1.4 + 1,
+          width: 0,
+          height: 0,
+          borderLeftWidth: head,
+          borderRightWidth: head,
+          borderBottomWidth: head * 1.4,
+          borderLeftColor: 'transparent',
+          borderRightColor: 'transparent',
+          borderBottomColor: color,
+        }}
+      />
+    </View>
+  );
+}
+
 /** A chevron pointing up or down: "move up" / "move down". */
 export function ChevronIcon({
   size = 16,

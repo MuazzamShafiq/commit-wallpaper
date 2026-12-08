@@ -1,6 +1,7 @@
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { RenderedImage } from '../../modules/wallpaper-engine';
+import { useAccent } from '../theme/accent';
 import { colors } from '../theme/colors';
 import { ExpandIcon } from './Icons';
 
@@ -14,6 +15,7 @@ type Props = {
 
 /** The real native render, scaled to fit, inside a phone-shaped frame. Tap it to see it full screen. */
 export function WallpaperPreview({ preview, error, height, onExpand }: Props) {
+  const accent = useAccent();
   const aspectRatio = preview ? preview.width / preview.height : 9 / 20;
 
   return (
@@ -35,7 +37,7 @@ export function WallpaperPreview({ preview, error, height, onExpand }: Props) {
       ) : error ? (
         <Text style={styles.error}>{error}</Text>
       ) : (
-        <ActivityIndicator color={colors.accent} />
+        <ActivityIndicator color={accent} />
       )}
     </Pressable>
   );

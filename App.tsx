@@ -36,9 +36,13 @@ import { Onboarding } from './src/components/Onboarding';
 import { SegmentedControl } from './src/components/SegmentedControl';
 import { SetWallpaperDialog } from './src/components/SetWallpaperDialog';
 import { SettingsSheet } from './src/components/SettingsSheet';
+import { familyOf } from './src/components/ThemeOptions';
 import { ThemeSwitcher } from './src/components/ThemeSwitcher';
 import { WallpaperPreview } from './src/components/WallpaperPreview';
+import { GearIcon } from './src/components/Icons';
+import { Wordmark } from './src/components/Wordmark';
 import { DESIGN_OPTIONS } from './src/options';
+import { AccentContext, withAlpha } from './src/theme/accent';
 import { colors } from './src/theme/colors';
 
 /**
@@ -86,6 +90,9 @@ function Editor() {
   // The preview fills whatever height is left after the controls, measured on layout.
   const [previewHeight, setPreviewHeight] = useState(0);
   const [autoUpdate, setAutoUpdateStatus] = useState<AutoUpdateStatus>(getAutoUpdateStatus);
+
+  // The app's highlights follow the chosen accent, in its shade for dark backgrounds.
+  const accent = catalog.accents.find((a) => a.id === theme.accent)?.onDark ?? colors.accent;
 
   const refreshAutoUpdate = useCallback(() => setAutoUpdateStatus(getAutoUpdateStatus()), []);
 
@@ -160,145 +167,161 @@ function Editor() {
   }
 
   return (
-    <View
-      style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}
-    >
-      <View style={styles.header}>
-        <View style={styles.headerSide} />
-        <Text style={styles.title}>Commit</Text>
-        <View style={styles.headerSide}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Settings"
-            onPress={() => setSettingsOpen(true)}
-            style={styles.iconButton}
-            hitSlop={8}
-          >
-            <Text style={styles.gear}>⚙</Text>
-          </Pressable>
-        </View>
-      </View>
-
+    <AccentContext.Provider value={accent}>
       <View
-        style={styles.previewArea}
-        onLayout={(e) => setPreviewHeight(Math.floor(e.nativeEvent.layout.height))}
+        style={[styles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16 }]}
       >
-        {previewHeight > 0 && (
-          <WallpaperPreview
+        <View style={styles.header}>
+          <View style={styles.headerSide} />
+          <Wordmark />
+          <View style={styles.headerSide}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
+              onPress={() => setSettingsOpen(true)}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.buttonPressed]}
+              hitSlop={8}
+            >
+              <GearIcon size={18} color={colors.textMuted} holeColor={colors.surface} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View
+          style={styles.previewArea}
+          onLayout={(e) => setPreviewHeight(Math.floor(e.nativeEvent.layout.height))}
+        >
+          {previewHeight > 0 && (
+            <WallpaperPreview
+              preview={preview}
+              error={previewError}
+              height={previewHeight}
+              onExpand={() => setFullScreen(true)}
+            />
+          )}
+          {rendering && <ActivityIndicator style={styles.spinner} color={colors.textPrimary} />}
+        </View>
+
+        <View style={styles.centered}>
+          <SegmentedControl
+            accessibilityLabel="Design"
+            options={DESIGN_OPTIONS}
+            value={design}
+            onChange={setDesign}
+            disabled={applying}
+          />
+        </View>
+
+        <View style={styles.switcher}>
+          <ThemeSwitcher
+            catalog={catalog}
+            theme={theme}
+            onChange={setTheme}
+            layout={layout}
+            onLayoutChange={setLayout}
+            textureSamples={textureSamples}
+            disabled={applying}
+            bleed={SCREEN_PADDING}
+          />
+        </View>
+
+        {/* A tinted button rather than a solid slab, so the preview stays the brightest thing on screen. */}
+        <Pressable
+          accessibilityRole="button"
+          disabled={applying}
+          onPress={() => setDialogOpen(true)}
+          style={({ pressed }) => [
+            styles.button,
+            {
+              backgroundColor: withAlpha(accent, pressed ? 0.26 : 0.15),
+              borderColor: withAlpha(accent, 0.35),
+            },
+            applying && styles.buttonDisabled,
+          ]}
+        >
+          <Text style={[styles.buttonText, { color: accent }]}>Set wallpaper</Text>
+        </Pressable>
+
+        {dialogOpen && (
+          <SetWallpaperDialog
+            target={target}
+            onTargetChange={setTarget}
+            onConfirm={apply}
+            errorMessage={error}
+            onDismiss={() => setDialogOpen(false)}
             preview={preview}
-            error={previewError}
-            height={previewHeight}
-            onExpand={() => setFullScreen(true)}
+            lightWallpaper={familyOf(catalog, theme) === 'light'}
           />
         )}
-        {rendering && <ActivityIndicator style={styles.spinner} color={colors.textPrimary} />}
-      </View>
 
-      <View style={styles.centered}>
-        <SegmentedControl
-          accessibilityLabel="Design"
-          options={DESIGN_OPTIONS}
-          value={design}
-          onChange={setDesign}
-          disabled={applying}
-        />
-      </View>
+        <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)}>
+          <AutoUpdateCard
+            status={autoUpdate}
+            onToggle={toggleAutoUpdate}
+            onAllowExactAlarms={openExactAlarmSettings}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={showOnboardingAgain}
+            style={({ pressed }) => [styles.settingsRow, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.settingsRowText}>Show the intro again</Text>
+          </Pressable>
+          {__DEV__ && (
+            <DevTools
+              design={design}
+              theme={theme}
+              layout={layout}
+              log={autoUpdate.log}
+              lastCheck={autoUpdate.lastCheck}
+              onChanged={refreshAutoUpdate}
+            />
+          )}
+        </SettingsSheet>
 
-      <View style={styles.switcher}>
-        <ThemeSwitcher
+        <FullScreenPreview
+          visible={fullScreen}
+          preview={preview}
+          rendering={rendering}
           catalog={catalog}
           theme={theme}
-          onChange={setTheme}
+          onThemeChange={setTheme}
           layout={layout}
           onLayoutChange={setLayout}
           textureSamples={textureSamples}
-          disabled={applying}
-        />
-      </View>
-
-      <Pressable
-        accessibilityRole="button"
-        disabled={applying}
-        onPress={() => setDialogOpen(true)}
-        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-      >
-        <Text style={styles.buttonText}>Set wallpaper</Text>
-      </Pressable>
-
-      {dialogOpen && (
-        <SetWallpaperDialog
+          design={design}
+          onDesignChange={setDesign}
           target={target}
           onTargetChange={setTarget}
-          onConfirm={apply}
+          onSetWallpaper={apply}
+          applying={applying}
           errorMessage={error}
-          onDismiss={() => setDialogOpen(false)}
+          onClose={() => setFullScreen(false)}
         />
-      )}
 
-      <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)}>
-        <AutoUpdateCard
-          status={autoUpdate}
-          onToggle={toggleAutoUpdate}
-          onAllowExactAlarms={openExactAlarmSettings}
-        />
-        <Pressable
-          accessibilityRole="button"
-          onPress={showOnboardingAgain}
-          style={({ pressed }) => [styles.settingsRow, pressed && styles.buttonPressed]}
-        >
-          <Text style={styles.settingsRowText}>Show the intro again</Text>
-        </Pressable>
-        {__DEV__ && (
-          <DevTools
-            design={design}
-            theme={theme}
-            layout={layout}
-            log={autoUpdate.log}
-            lastCheck={autoUpdate.lastCheck}
-            onChanged={refreshAutoUpdate}
+        {onboarding && (
+          <Onboarding
+            catalog={catalog}
+            exactAlarmsAllowed={autoUpdate.exactAlarmsAllowed}
+            onAllowExactAlarms={openExactAlarmSettings}
+            onDone={finishOnboarding}
           />
         )}
-      </SettingsSheet>
 
-      <FullScreenPreview
-        visible={fullScreen}
-        preview={preview}
-        rendering={rendering}
-        catalog={catalog}
-        theme={theme}
-        onThemeChange={setTheme}
-        layout={layout}
-        onLayoutChange={setLayout}
-        textureSamples={textureSamples}
-        design={design}
-        onDesignChange={setDesign}
-        target={target}
-        onTargetChange={setTarget}
-        onSetWallpaper={apply}
-        applying={applying}
-        errorMessage={error}
-        onClose={() => setFullScreen(false)}
-      />
-
-      {onboarding && (
-        <Onboarding
-          catalog={catalog}
-          exactAlarmsAllowed={autoUpdate.exactAlarmsAllowed}
-          onAllowExactAlarms={openExactAlarmSettings}
-          onDone={finishOnboarding}
-        />
-      )}
-
-      <StatusBar style="light" />
-    </View>
+        <StatusBar style="light" />
+      </View>
+    </AccentContext.Provider>
   );
 }
+
+/** Space between the screen edge and the editor's content. */
+const SCREEN_PADDING = 16;
 
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
-    paddingHorizontal: 16,
+    paddingHorizontal: SCREEN_PADDING,
     gap: 16,
   },
   header: {
@@ -311,22 +334,15 @@ const styles = StyleSheet.create({
     width: 44,
     alignItems: 'flex-end',
   },
-  title: {
-    color: colors.accent,
-    fontSize: 26,
-    fontWeight: '700',
-  },
   iconButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  gear: {
-    color: colors.textMuted,
-    fontSize: 20,
   },
   previewArea: {
     flex: 1,
@@ -343,19 +359,22 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   button: {
-    backgroundColor: colors.accent,
-    borderRadius: 14,
-    height: 48,
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 52,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  buttonDisabled: {
+    opacity: 0.5,
   },
   buttonPressed: {
     opacity: 0.7,
   },
   buttonText: {
-    color: colors.textPrimary,
     fontSize: 16,
     fontWeight: '700',
+    letterSpacing: 0.2,
   },
   settingsRow: {
     backgroundColor: colors.surface,
