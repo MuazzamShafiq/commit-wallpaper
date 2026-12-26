@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get Commit: Days Left Wallpaper</title>
+  <style>
+    body { margin: 0; padding: 30vh 24px 0; background: #111; color: #eee; text-align: center; font-family: sans-serif; }
+    h1 { font-size: 24px; }
+    a { display: inline-block; margin: 20px 0; padding: 16px 28px; border-radius: 30px; background: #fff; color: #111; font-size: 18px; font-weight: bold; text-decoration: none; }
+    p { color: #aaa; }
+  </style>
+</head>
+<body>
+  <h1>Commit: Days Left Wallpaper</h1>
+  <a id="open" href="https://play.google.com/store/apps/details?id=com.muazzamshafiq.commit">Open in Play Store</a>
+
+  <script>
+    var web = "https://play.google.com/store/apps/details?id=com.muazzamshafiq.commit";
+    if (/android/i.test(navigator.userAgent)) {
+      var app = "intent://details?id=com.muazzamshafiq.commit#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+      document.getElementById("open").href = app;
+      location.href = app;
+    }
+  </script>
+</body>
+</html>
