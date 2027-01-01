@@ -1,0 +1,5 @@
+---
+layout: null
+---
+
+{% capture p %}{% include_relative app/index.html %}{% endcapture %} {{ p | replace: '../', './' }}

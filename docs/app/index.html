@@ -1,27 +1,174 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Get Commit: Days Left Wallpaper</title>
-  <style>
-    body { margin: 0; padding: 30vh 24px 0; background: #111; color: #eee; text-align: center; font-family: sans-serif; }
-    h1 { font-size: 24px; }
-    a { display: inline-block; margin: 20px 0; padding: 16px 28px; border-radius: 30px; background: #fff; color: #111; font-size: 18px; font-weight: bold; text-decoration: none; }
-    p { color: #aaa; }
-  </style>
-</head>
-<body>
-  <h1>Commit: Days Left Wallpaper</h1>
-  <a id="open" href="https://play.google.com/store/apps/details?id=com.muazzamshafiq.commit">Open in Play Store</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Commit — Days Left Wallpaper for Android</title>
+    <meta
+      name="description"
+      content="Your year, one dot a day. Commit updates your Android wallpaper automatically at midnight. Free, offline and ad-free."
+    />
+    <meta name="theme-color" content="#faf9f6" />
+    <link rel="icon" href="../images/commit.png" />
+    <link rel="preload" as="font" href="../fonts/inter.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../landing.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../images/commit.png" alt="" width="42" height="42" />Commit
+      </div>
+      <button class="mode" hidden aria-label="Dark mode" aria-pressed="false">
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path class="moon" d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z" />
+          <g class="sun">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+            />
+          </g>
+        </svg>
+      </button>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <h1 id="title">Your year,<br />one dot a day<span>.</span></h1>
+        <p>A wallpaper for Android that updates automatically at midnight.</p>
+        <div class="actions">
+          <a
+            id="open"
+            href="https://play.google.com/store/apps/details?id=com.muazzamshafiq.commit"
+          >
+            <svg viewBox="0 0 28 31" width="25" height="28" aria-hidden="true">
+              <path fill="#4285f4" d="M1 1.4Q.3 2 .3 3.3v24.4Q.3 29 1 29.6L15.3 15.5Z" />
+              <path fill="#34a853" d="M1 1.4Q2 .4 3.9 1.5L20.5 11 15 15.7Z" />
+              <path fill="#fbbc04" d="m20.4 11 6 3.2q1.8 1.3 0 2.7l-6 3.2-5.7-4.6Z" />
+              <path fill="#ea4335" d="M1 29.6q1 .9 2.9-.1l16.6-9.4-5.6-4.8Z" />
+            </svg>
+            Get it on Google Play
+          </a>
+          <div class="perks">Free <b>·</b> No ads <b>·</b> No tracking</div>
+          <a id="fallback" hidden>Open Google Play in browser</a>
+        </div>
+      </section>
+      <section class="preview" aria-label="Wallpaper preview">
+        <div class="art">
+          <div class="halo" aria-hidden="true"></div>
+          <div class="device">
+            <div class="screen">
+              <img
+                src="../images/year-black-red.png"
+                alt="Year wallpaper with one dot per day and 30 days left"
+                width="1080"
+                height="2400"
+              />
+              <img
+                class="months"
+                src="../images/months-black-red.png"
+                alt="Months wallpaper with twelve dot calendars and 30 days left"
+                width="1080"
+                height="2400"
+                aria-hidden="true"
+              />
+              <div class="system" aria-hidden="true">
+                <span>9:41</span>Tuesday, 1 December
+                <svg
+                  class="fingerprint"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-width="1.45"
+                >
+                  <path
+                    d="M4.5 5a11 11 0 0 1 15 0M2.6 11a9.6 9.6 0 0 1 18.8-.2M3 14a12 12 0 0 1-1 4M5.3 19a16 16 0 0 0 1.1-6 5.6 5.6 0 1 1 11.2 0q0 4-.8 7M8.4 21q1.6-4 1.4-8a2.2 2.2 0 1 1 4.4 0q0 5-1.3 9m-1-9q0 4-1 7m10-6-.5 4"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="switch" hidden role="group" aria-label="Wallpaper design">
+          <button aria-pressed="true">Year</button>
+          <button aria-pressed="false">Months</button>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Back Garage Studio</span>
+      <nav aria-label="More about Commit">
+        <a href="../privacy/">Privacy policy</a>
+        <a href="https://github.com/MuazzamShafiq/commit-wallpaper"
+          >GitHub
+          <svg
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M3 13 13 3M4 3h9v9" /></svg
+        ></a>
+      </nav>
+    </footer>
+    <script>
+      // Keep the profile link's native handoff separate from the browsable homepage.
+      const openStore = document.querySelector('#open');
+      if (
+        /android/i.test(navigator.userAgent) &&
+        /\/app\/(index\.html)?$/.test(location.pathname)
+      ) {
+        const web = openStore.href;
+        const fallback = document.querySelector('#fallback');
+        fallback.href = web;
+        fallback.hidden = false;
+        const intent =
+          'intent://details?id=com.muazzamshafiq.commit#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' +
+          encodeURIComponent(web) +
+          ';end';
+        openStore.href = intent;
+        // A failed automatic launch in an embedded browser must leave the controls usable.
+        window.addEventListener(
+          'load',
+          () => {
+            if (!document.hidden) location.href = intent;
+          },
+          { once: true },
+        );
+      }
 
-  <script>
-    var web = "https://play.google.com/store/apps/details?id=com.muazzamshafiq.commit";
-    if (/android/i.test(navigator.userAgent)) {
-      var app = "intent://details?id=com.muazzamshafiq.commit#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
-      document.getElementById("open").href = app;
-      location.href = app;
-    }
-  </script>
-</body>
+      const mode = document.querySelector('.mode');
+      const color = document.querySelector('meta[name="theme-color"]');
+      mode.hidden = false;
+      mode.onclick = () => {
+        const dark = document.body.classList.toggle('dark');
+        mode.setAttribute('aria-pressed', String(dark));
+        color.content = dark ? '#111112' : '#faf9f6';
+      };
+
+      const designs = document.querySelector('.switch');
+      const images = document.querySelectorAll('.screen img');
+      designs.hidden = false;
+      designs.querySelectorAll('button').forEach((button, index) => {
+        button.onclick = () => {
+          for (const option of designs.children) {
+            option.setAttribute('aria-pressed', String(option === button));
+          }
+          images.forEach((image, i) => image.setAttribute('aria-hidden', String(i !== index)));
+        };
+      });
+    </script>
+  </body>
 </html>
